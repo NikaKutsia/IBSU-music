@@ -47,5 +47,6 @@ html.light .text-rose-200,html.light .text-rose-300,html.light .text-rose-400{co
 .person.h270{background:#6a3fa0}
 .person.h300{background:#8e3b7a}
 .person.h330{background:#ad1457}
-.open-slot{background:rgb(var(--s800));border-color:rgb(var(--s700));color:rgb(var(--z300))}
-.open-slot:hover{background:rgb(var(--s700))}
+.open-slot{background:#22c55e;border-color:#16a34a;color:#052e16}
+.open-slot:hover{background:#4ade80}
+.open-slot span span,.open-slot span+span{background:rgb(255 255 255 / .35)}
