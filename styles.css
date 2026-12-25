@@ -1,0 +1,39 @@
+        /* Custom scrollbar for dark studio theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18181b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #52525b;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .badge-pulse {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+        @keyframes slide-in-right {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        .drawer-enter {
+            animation: slide-in-right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    
+:root{--s950:9 9 11;--s900:24 24 27;--s850:31 31 35;--s800:39 39 42;--s700:63 63 70;--z50:250 250 250;--z100:244 244 245;--z200:228 228 231;--z300:212 212 216;--z400:161 161 170;--z500:113 113 122;--z600:82 82 91;--z700:63 63 70;--z800:39 39 42;}
+html.light{--s950:244 244 245;--s900:255 255 255;--s850:250 250 250;--s800:235 235 238;--s700:212 212 216;--z50:9 9 11;--z100:24 24 27;--z200:39 39 42;--z300:63 63 70;--z400:82 82 91;--z500:113 113 122;--z600:161 161 170;--z700:212 212 216;--z800:228 228 231;}
+.person{background:hsl(var(--h) 70% 45% / .28);border-color:hsl(var(--h) 75% 60%);color:hsl(var(--h) 90% 84%)}
+html.light .person{background:hsl(var(--h) 85% 88%);border-color:hsl(var(--h) 65% 42%);color:hsl(var(--h) 75% 22%)}
+.h0{--h:0}.h28{--h:28}.h50{--h:50}.h85{--h:85}.h140{--h:140}.h172{--h:172}.h195{--h:195}.h215{--h:215}.h240{--h:240}.h270{--h:270}.h300{--h:300}.h330{--h:330}
+html.light .text-emerald-200,html.light .text-emerald-300,html.light .text-emerald-400{color:#047857}
+html.light .text-amber-200,html.light .text-amber-300,html.light .text-amber-400{color:#92400e}
+html.light .text-rose-200,html.light .text-rose-300,html.light .text-rose-400{color:#be123c}

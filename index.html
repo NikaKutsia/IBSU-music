@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBSU Music Club — Rehearsal Scheduler</title>
+    <!-- Tailwind CSS -->
+    <script>try{if(localStorage.getItem("ibsu_theme")==="light")document.documentElement.className="light"}catch(e){}</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./tailwind.config.js?v=2"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css?v=2">
+</head>
+<body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 bg-studio-900/90 backdrop-blur-md border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 w-full">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/50 shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-50 leading-tight truncate">IBSU Music Club</h1>
+                    <p class="text-[11px] sm:text-xs text-zinc-400 flex items-center gap-1.5">
+                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                        <span id="sync-status">Connecting to studio DB…</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="toggleTheme()" aria-label="Switch light or dark mode" class="p-2 rounded-xl bg-studio-800 border border-zinc-700/80 cursor-pointer">
+                    <img id="theme-icon" src="./sun.png" alt="" class="w-5 h-5">
+                </button>
+
+                <button id="btn-notify" onclick="toggleAlerts()" title="Turn alerts on or off"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-studio-800 hover:bg-studio-700 text-zinc-300 border border-zinc-700/80 transition cursor-pointer">
+                    <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span id="notify-label">Alerts Off</span>
+                </button>
+
+                <!-- Admin Mode / Requests Button -->
+                <button id="btn-admin-open" onclick="openAdminModal()"
+                    class="relative flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-100 hover:bg-white text-studio-950 transition shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    <span class="hidden sm:inline">Admin Mode</span>
+                    <span class="sm:hidden">Admin</span>
+                    <span id="pending-badge" class="hidden absolute -top-2 -right-2 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-md shadow-rose-950/60 badge-pulse">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+        <!-- Controls Bar: Rolling Calendar Navigation + Legend -->
+        <div class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-studio-900 border border-zinc-800 rounded-2xl p-4 shadow-lg">
+            <!-- Rolling Range Selector -->
+            <div class="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
+                <button onclick="shiftDays(-7)" aria-label="Previous 7 Days" title="Previous 7 Days"
+                    class="p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 text-zinc-200 border border-zinc-700/60 transition cursor-pointer shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <div class="px-3 text-center flex-1 sm:flex-initial sm:min-w-[200px]">
+                    <h2 id="current-range-label" class="text-base sm:text-lg font-bold text-zinc-50 tracking-tight whitespace-nowrap">Dec 24 – Jan 22</h2>
+                </div>
+                <button onclick="shiftDays(7)" aria-label="Next 7 Days" title="Next 7 Days"
+                    class="p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 text-zinc-200 border border-zinc-700/60 transition cursor-pointer shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+                <button onclick="jumpToToday()"
+                    class="ml-1 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition cursor-pointer shrink-0">
+                    Today
+                </button>
+            </div>
+</div>
+
+        <!-- Mobile Day Picker (Visible on < md screens) -->
+        <div class="md:hidden space-y-3">
+            <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Select Day</p>
+                <span id="mobile-selected-date-label" class="text-xs font-semibold text-emerald-400"></span>
+            </div>
+            <div id="mobile-day-strip" class="flex gap-2 overflow-x-auto pb-2 snap-x">
+                <!-- Populated by JS -->
+            </div>
+            <!-- Selected Day Time Slots (Mobile) -->
+            <div id="mobile-slots-container" class="grid grid-cols-1 gap-2.5">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Desktop Full Rolling 30-Day Timetable Grid (Visible on >= md screens) -->
+        <div class="hidden md:block w-full bg-studio-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+            <div class="overflow-x-auto max-h-[68vh]">
+                <table class="w-full border-collapse text-left">
+                    <thead class="sticky top-0 z-20 bg-studio-850 border-b border-zinc-800">
+                        <tr id="grid-header-row">
+                            <th class="sticky left-0 z-30 bg-studio-850 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-400 border-r border-zinc-800 min-w-[155px]">
+                                Date / Day
+                            </th>
+                            <!-- Hours 13:00 to 22:00 populated by JS -->
+                        </tr>
+                    </thead>
+                    <tbody id="grid-body" class="divide-y divide-zinc-800/70">
+                        <!-- Days populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Booking Request Modal -->
+    <div id="booking-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-studio-900 border border-zinc-700/80 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-studio-850 border-b border-zinc-800 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-zinc-50">Request Rehearsal Slot</h3>
+                    <p id="modal-slot-subtitle" class="text-xs font-medium text-emerald-400 mt-0.5">2026-12-24 • 14:00 – 15:00</p>
+                </div>
+                <button onclick="closeBookingModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-50 hover:bg-studio-800 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+                       <!-- Form -->
+            <form id="booking-form" onsubmit="submitBooking(event)" class="p-6 space-y-4">
+                <input type="hidden" id="booking-date">
+                <input type="hidden" id="booking-hour">
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Your Name / Band <span class="text-rose-400">*</span></label>
+                    <input type="text" id="req-name" required maxlength="40"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-studio-950 border border-zinc-700 text-sm text-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Phone Number <span class="text-rose-400">*</span></label>
+                    <input type="tel" id="req-contact" required maxlength="20"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-studio-950 border border-zinc-700 text-sm text-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 transition">
+                </div>
+
+                <div class="pt-2 flex items-center gap-2.5">
+                    <button type="button" onclick="closeBookingModal()"
+                        class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-studio-800 hover:bg-studio-700 text-zinc-300 transition cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" id="btn-submit-booking"
+                        class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-emerald-950 shadow-lg shadow-emerald-950/50 transition cursor-pointer">
+                        Send Request
+                    </button>
+                </div>
+            </form>
+            </div>
+    </div>
+    <!-- Admin Mode PIN Gate / Drawer Overlay -->
+    <div id="admin-overlay" class="hidden fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-studio-900 border-l border-zinc-800 h-full flex flex-col shadow-2xl drawer-enter">
+            <!-- Drawer Header -->
+            <div class="px-6 py-4 bg-studio-850 border-b border-zinc-800 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-zinc-50 flex items-center gap-2">
+                        <span>President / Admin Panel</span>
+                    </h3>
+                    <p class="text-xs text-zinc-400">Approve or reject rehearsal requests</p>
+                </div>
+                <button onclick="closeAdminModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-50 hover:bg-studio-800 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- PIN Lock Screen -->
+            <div id="admin-pin-screen" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-studio-800 border border-zinc-700 flex items-center justify-center mb-4">
+                    <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <h4 class="text-base font-bold text-zinc-50 mb-1">Admin View Verification</h4>
+                <p class="text-xs text-zinc-400 mb-6">Enter the club president PIN to manage requests.</p>
+                <form onsubmit="verifyAdminPin(event)" class="w-full max-w-[220px] space-y-3">
+                    <input type="password" id="admin-pin-input" inputmode="numeric" maxlength="6" placeholder="Enter PIN"
+                        class="w-full text-center tracking-widest text-lg font-bold px-4 py-2.5 rounded-xl bg-studio-950 border border-zinc-700 text-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p id="admin-pin-error" class="hidden text-xs text-rose-400 font-medium">Incorrect PIN. Please try again.</p>
+                    <button type="submit"
+                        class="w-full py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-emerald-950 transition cursor-pointer">
+                        Unlock Admin Panel
+                    </button>
+                </form>
+            </div>
+
+            <!-- Unlocked Admin Content -->
+            <div id="admin-content" class="hidden flex-1 flex flex-col overflow-hidden">
+                <!-- Filter Tabs -->
+                <div class="px-6 py-3 border-b border-zinc-800 flex items-center gap-2 bg-studio-900">
+                    <button id="tab-pending" onclick="setAdminTab('pending')"
+                        class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer">
+                        Pending (<span id="count-pending-tab">0</span>)
+                    </button>
+                    <button id="tab-approved" onclick="setAdminTab('approved')"
+                        class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 text-zinc-400 border border-zinc-700 hover:text-zinc-200 cursor-pointer">
+                        Approved (<span id="count-approved-tab">0</span>)
+                    </button>
+                </div>
+
+                <!-- Request List -->
+                <div id="admin-requests-list" class="flex-1 overflow-y-auto p-5 space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Footer Controls -->
+                <div class="p-4 border-t border-zinc-800 bg-studio-850 flex items-center justify-between">
+                    <button onclick="toggleAlerts()" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 cursor-pointer">
+                        Turn alerts on/off
+                    </button>
+                    <button onclick="lockAdmin()" class="text-xs font-medium text-zinc-400 hover:text-zinc-200 cursor-pointer">
+                        Log out of admin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slot Info Modal (When clicking Pending or Approved slot) -->
+    <div id="slot-info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-studio-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between">
+                <div>
+                    <span id="info-status-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide mb-2"></span>
+                    <h3 id="info-title" class="text-base font-bold text-zinc-50"></h3>
+                    <p id="info-time" class="text-xs text-zinc-400 mt-0.5"></p>
+                </div>
+                <button onclick="closeSlotInfo()" class="p-1 rounded-lg text-zinc-400 hover:text-zinc-50 hover:bg-studio-800 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="info-details" class="text-xs space-y-2 text-zinc-300 bg-studio-950 p-3.5 rounded-xl border border-zinc-800"></div>
+            <button onclick="closeSlotInfo()" class="w-full py-2 rounded-xl text-xs font-semibold bg-studio-800 hover:bg-studio-700 text-zinc-50 cursor-pointer">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+    <!-- Firebase SDK (Module) -->
+    <script type="module" src="./script.js?v=2"></script>
+</body>
+</html>
