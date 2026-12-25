@@ -288,7 +288,7 @@ const isConfigured = true;
                     td.className = 'p-1.5 border-l border-zinc-800/50';
 
                     const btn = document.createElement('button');
-                    btn.className = 'w-full h-11 rounded-lg text-[11px] font-semibold px-1.5 flex flex-col items-center justify-center transition cursor-pointer border ';
+                    btn.className = 'w-full h-11 rounded-lg text-[11px] font-semibold px-1.5 flex flex-col items-center justify-center transition cursor-pointer disabled:cursor-default border ';
 
                                        if (!booking) {
                         btn.className += 'open-slot';
@@ -297,11 +297,11 @@ const isConfigured = true;
                     } else if (booking.status === 'pending') {
                         btn.className += personClass(booking);
                         btn.innerHTML = `<span class="truncate max-w-full">${esc(booking.name)}</span><span class="text-[9px] opacity-80">Pending Approval</span>`;
-                        btn.onclick = () => openSlotInfo(booking);
+                        btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default');
                     } else {
                         btn.className += personClass(booking);
                         btn.innerHTML = `<span class="truncate max-w-full font-bold">${esc(booking.name)}</span><span class="text-[9px] opacity-80">Booked</span>`;
-                        btn.onclick = () => openSlotInfo(booking);
+                        btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default');
                     }
 
 
@@ -366,12 +366,12 @@ const isConfigured = true;
                 } else if (booking.status === 'pending') {
                     btn.className += personClass(booking);
                     btn.innerHTML = `<div><div class="font-semibold text-sm text-left">${formatHourRange(h)}</div><div class="text-xs opacity-80 text-left">${esc(booking.name)}</div></div><span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/25">Pending Approval</span>`;
-                    btn.onclick = () => openSlotInfo(booking);
+                    btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default');
                 } else {
                     btn.className += personClass(booking);
 
                     btn.innerHTML = `<div><div class="font-semibold text-sm text-left">${formatHourRange(h)}</div><div class="text-xs opacity-90 text-left font-semibold">${esc(booking.name)}</div></div><span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-black/25">Booked</span>`;
-                    btn.onclick = () => openSlotInfo(booking);
+                    btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default');
                 }
 
 
