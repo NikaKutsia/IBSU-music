@@ -1,9 +1,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { initializeAuth, signInAnonymously, indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, runTransaction, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-    import { initializeApp } from "firebase/app";
-    import { getAnalytics } from "firebase/analytics";
-
 const firebaseConfig = {
   apiKey: "AIzaSyBhUfQbXroYXMdWlkBygnq2Uk-9ssI0OkE",
   authDomain: "ibsu-music.firebaseapp.com",
@@ -13,10 +10,9 @@ const firebaseConfig = {
   appId: "1:1065268928291:web:e5fd22d47129ef38a1b696",
   measurementId: "G-941LG4P0S6"
 };
+const appId = 'ibsu-music-club';
+const isConfigured = true;
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
         // Saved on this device
         function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
         function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
