@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IBSU Music Club — Rehearsal Scheduler</title>
+    <link rel="icon" href="./ibsu-logo.png">
     <!-- Tailwind CSS -->
     <script>try{if(localStorage.getItem("ibsu_theme")==="light")document.documentElement.className="light"}catch(e){}</script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./styles.css?v=5">
+    <link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
     <!-- Top Navigation Header -->
@@ -20,11 +21,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 w-full">
             <!-- Brand -->
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/50 shrink-0">
-                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-                    </svg>
-                </div>
+                <img src="./ibsu-logo.png" alt="IBSU" class="w-10 h-10 shrink-0 object-contain" onerror="this.replaceWith('IBSU')">
                 <div class="truncate">
                     <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-50 leading-tight truncate">IBSU Music Club</h1>
                     <p class="text-[11px] sm:text-xs text-zinc-400 flex items-center gap-1.5">
