@@ -112,11 +112,13 @@ const isConfigured = true;
                 // Rule 1 Strict Path for public collaborative schedule
                 bookingsCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'rehearsal_bookings');
 
-                syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
-                syncStatus.textContent = 'Live Studio Sync';
 
                 // Subscribe to real-time updates
-                onSnapshot(bookingsCollectionRef, (snapshot) => {
+                onSnapshot(bookingsCollectionRef, { includeMetadataChanges: true }, (snapshot) => {
+                    if (!snapshot.metadata.fromCache) {
+                        syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
+                        syncStatus.textContent = 'Live Studio Sync';
+                    }
                     const newMap = {};
                     let addedPending = [];
 
@@ -144,13 +146,13 @@ const isConfigured = true;
                 }, (error) => {
                     console.error("Firestore subscription error:", error);
                     syncDot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
-                    syncStatus.textContent = 'Sync error — retry later';
+                    syncStatus.textContent = 'Error: ' + error.code;
                 });
 
             } catch (err) {
                 console.error(err);
                 syncDot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
-                syncStatus.textContent = 'Offline: reload to retry';
+                syncStatus.textContent = 'Error: ' + (err.code || err.message);
             }
         }
 
