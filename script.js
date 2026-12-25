@@ -580,7 +580,7 @@ const isConfigured = true;
             list.innerHTML = '';
             items.forEach((b) => {
                 const card = document.createElement('div');
-                card.className = `p-4 rounded-xl border space-y-2.5 ${personClass(b)}`;
+                card.className = 'p-4 rounded-xl bg-studio-950 border border-zinc-800 space-y-2.5';
                                 card.innerHTML = `
                     <div class="flex items-start justify-between gap-2">
                         <div>
