@@ -21,6 +21,14 @@ const isConfigured = true;
         // Global State
         const HOURS = [13, 14, 15, 16, 17, 18, 19, 20, 21]; // 13:00-14:00 ... 21:00-22:00
         const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const WEEKS = 4;
+        function weekTitle(dates, first) {
+            const week = dates.filter(d => d >= first).slice(0, 7 - (first.getDay() + 6) % 7);
+            const n = Math.round((week[0] - dates[0]) / 86400000 + (dates[0].getDay() + 6) % 7) / 7 | 0;
+            const fmt = (d) => `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
+            return `${['This week', 'Next week', 'Week 3', 'Week 4'][n]} · ${fmt(week[0])} – ${fmt(week[week.length - 1])}`;
+        }
         const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const ADMIN_PIN = '171911';
         const VISIBLE_DAYS = 30;
@@ -82,7 +90,8 @@ const isConfigured = true;
             const base = getTodayMidnight();
             base.setDate(base.getDate() + startDateOffsetDays);
             const dates = [];
-            for (let i = 0; i < VISIBLE_DAYS; i++) {
+            const total = WEEKS * 7 - (base.getDay() + 6) % 7;
+            for (let i = 0; i < total; i++) {
                 const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
                 dates.push(d);
             }
@@ -263,21 +272,19 @@ const isConfigured = true;
                 const d = dateObj.getDate();
                 const isToday = dateKey === todayKey;
 
+                if (dateObj === dates[0] || dateObj.getDay() === 1) {
+                    const gap = document.createElement('tr');
+                    gap.innerHTML = `<td colspan="${HOURS.length + 1}" class="bg-studio-950 ${dateObj === dates[0] ? 'py-2' : 'pt-7 pb-2'}"><span class="sticky left-0 px-4 text-xs font-bold uppercase tracking-wider text-zinc-300">${weekTitle(dates, dateObj)}</span></td>`;
+                    tbody.appendChild(gap);
+                }
+
                 const tr = document.createElement('tr');
-                tr.className = isToday ? 'bg-emerald-500/5' : 'hover:bg-studio-850/60 transition-colors';
+                tr.className = 'hover:bg-studio-850/60 transition-colors';
 
                 // Sticky Date Cell
                 const tdDate = document.createElement('td');
-                tdDate.className = `sticky left-0 z-10 px-4 py-2.5 border-r border-zinc-800 whitespace-nowrap ${isToday ? 'bg-studio-900 border-l-4 border-l-emerald-500' : 'bg-studio-900'}`;
-                tdDate.innerHTML = `
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <span class="text-xs font-medium text-zinc-400">${dayName},</span>
-                            <span class="text-sm font-bold ${isToday ? 'text-emerald-400' : 'text-zinc-50'} ml-1">${monthShort} ${pad(d)}</span>
-                        </div>
-                        ${isToday ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Today</span>' : ''}
-                    </div>
-                `;
+                tdDate.className = `sticky left-0 z-10 px-4 py-2.5 border-r border-zinc-800 whitespace-nowrap bg-studio-900`;
+                tdDate.innerHTML = `<div class="flex items-center tabular-nums"><span class="inline-block w-16 text-sm font-medium text-zinc-400">${monthShort} ${d},</span><span class="text-sm font-bold text-zinc-50">${WEEKDAYS[dateObj.getDay()]}</span></div>`;
                 tr.appendChild(tdDate);
 
                 // Hourly Slot Cells
@@ -297,7 +304,8 @@ const isConfigured = true;
                     } else if (booking.status === 'pending') {
                         btn.className += personClass(booking);
                         btn.innerHTML = `<span class="truncate max-w-full">${esc(booking.name)}</span><span class="text-[9px] opacity-80">Pending Approval</span>`;
-                        btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default');
+                        if (isMine(booking)) btn.onclick = () => openSlotInfo(booking);
+                        else { btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default'); }
                     } else {
                         btn.className += personClass(booking);
                         btn.innerHTML = `<span class="truncate max-w-full font-bold">${esc(booking.name)}</span><span class="text-[9px] opacity-80">Booked</span>`;
@@ -332,24 +340,24 @@ const isConfigured = true;
                 const isToday = dateKey === todayKey;
 
                 const btn = document.createElement('button');
-                btn.className = `snap-start shrink-0 w-16 py-2 rounded-xl border text-center transition cursor-pointer ${
+                btn.className = `snap-start shrink-0 w-24 py-2 rounded-xl border text-center transition cursor-pointer ${
                     isSelected
                         ? 'bg-emerald-500 text-emerald-950 border-emerald-400 font-bold shadow-lg shadow-emerald-950/50'
-                        : isToday
-                            ? 'bg-studio-800 text-emerald-400 border-emerald-500/50'
-                            : 'bg-studio-900 text-zinc-300 border-zinc-800'
+                        : 'bg-studio-900 text-zinc-300 border-zinc-800'
                 }`;
-                btn.innerHTML = `<div class="text-[10px] uppercase opacity-80">${DAY_NAMES[dateObj.getDay()]}</div><div class="text-sm font-bold">${monthShort} ${pad(d)}</div>`;
+                btn.innerHTML = `<div class="text-[10px] opacity-80">${monthShort} ${d}</div><div class="text-sm font-bold">${WEEKDAYS[dateObj.getDay()]}</div>`;
                 btn.onclick = () => {
                     selectedMobileDateKey = dateKey;
                     renderMobileView(dates);
                 };
+                if (dateObj.getDay() === 1 && dateObj !== dates[0]) btn.style.marginLeft = '1.75rem';
                 strip.appendChild(btn);
             });
 
             strip.scrollLeft = scroll;
             const selDateKey = selectedMobileDateKey;
-            label.textContent = selDateKey + (selDateKey === todayKey ? ' (Today)' : '');
+            const sel = dates.find(x => formatDateObjKey(x) === selDateKey);
+            label.textContent = `${weekTitle(dates, sel).split(' · ')[0]} · ${MONTH_SHORT[sel.getMonth()]} ${sel.getDate()}, ${WEEKDAYS[sel.getDay()]}`;
 
             slotsContainer.innerHTML = '';
             HOURS.forEach((h) => {
@@ -366,7 +374,8 @@ const isConfigured = true;
                 } else if (booking.status === 'pending') {
                     btn.className += personClass(booking);
                     btn.innerHTML = `<div><div class="font-semibold text-sm text-left">${formatHourRange(h)}</div><div class="text-xs opacity-80 text-left">${esc(booking.name)}</div></div><span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/25">Pending Approval</span>`;
-                    btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default');
+                    if (isMine(booking)) btn.onclick = () => openSlotInfo(booking);
+                        else { btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default'); }
                 } else {
                     btn.className += personClass(booking);
 
@@ -438,10 +447,12 @@ const isConfigured = true;
                 status: 'pending',
                 createdAt: new Date().toISOString()
             };
+            const remember = () => save('ibsu_mine', JSON.stringify({ ...myRequests(), [slotKey]: payload.createdAt }));
 
             try {
                 if (contact.replace(/\D/g, '').length < 9) throw new Error('Enter a full phone number.');
                 if (!name) throw new Error('Enter your name.');
+                remember();
                 if (db && currentUser) {
                     const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'rehearsal_bookings', slotKey);
                     await runTransaction(db, async (tx) => {
@@ -484,12 +495,43 @@ const isConfigured = true;
                 <div><span class="text-zinc-500">Name / Band:</span> <span class="font-medium text-zinc-50">${esc(booking.name)}</span></div>
                 ${isAdminUnlocked ? `<div><span class="text-zinc-500">Phone Number:</span> <span class="font-medium text-emerald-400">${esc(booking.contact)}</span></div>` : ''}
             `;
+            const cancel = document.getElementById('info-cancel');
+            cancel.classList.toggle('hidden', !(booking.status === 'pending' && isMine(booking)));
+            cancel.onclick = () => cancelMyRequest(booking);
             document.getElementById('slot-info-modal').classList.remove('hidden');
         };
 
 
         window.closeSlotInfo = function() {
             document.getElementById('slot-info-modal').classList.add('hidden');
+        };
+
+        // Requests sent from this device
+        function myRequests() { try { return JSON.parse(load('ibsu_mine')) || {}; } catch (e) { return {}; } }
+        function isMine(b) { return myRequests()[b.slotKey] === b.createdAt; }
+
+        window.cancelMyRequest = async function(booking) {
+            const check = (now) => {
+                if (!now || now.createdAt !== booking.createdAt || now.status !== 'pending') throw new Error('This request can no longer be cancelled.');
+            };
+            try {
+                if (db) {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rehearsal_bookings', booking.slotKey);
+                    await runTransaction(db, async (tx) => {
+                        check((await tx.get(ref)).data());
+                        tx.delete(ref);
+                    });
+                } else {
+                    check(bookingsMap[booking.slotKey]);
+                    delete bookingsMap[booking.slotKey];
+                    save('ibsu_demo', JSON.stringify(bookingsMap));
+                    renderAll();
+                }
+                showToast('Request cancelled.', 'emerald');
+            } catch (e) {
+                showToast(e.message, 'rose');
+            }
+            closeSlotInfo();
         };
 
         // Admin Panel

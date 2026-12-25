@@ -8,12 +8,12 @@
     <!-- Tailwind CSS -->
     <script>try{if(localStorage.getItem("ibsu_theme")==="light")document.documentElement.className="light"}catch(e){}</script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="./tailwind.config.js?v=2"></script>
+    <script src="./tailwind.config.js?v=10"></script>
     <!-- Google Font: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./styles.css?v=9">
+    <link rel="stylesheet" href="./styles.css?v=10">
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
     <!-- Top Navigation Header -->
@@ -78,7 +78,7 @@
                     <thead class="sticky top-0 z-20 bg-studio-850 border-b border-zinc-800">
                         <tr id="grid-header-row">
                             <th class="sticky left-0 z-30 bg-studio-850 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-400 border-r border-zinc-800 min-w-[155px]">
-                                Date / Day
+                                Date
                             </th>
                             <!-- Hours 13:00 to 22:00 populated by JS -->
                         </tr>
@@ -208,6 +208,9 @@
                 </button>
             </div>
             <div id="info-details" class="text-xs space-y-2 text-zinc-300 bg-studio-950 p-3.5 rounded-xl border border-zinc-800"></div>
+            <button id="info-cancel" class="hidden w-full py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">
+                Cancel my request
+            </button>
             <button onclick="closeSlotInfo()" class="w-full py-2 rounded-xl text-xs font-semibold bg-studio-800 hover:bg-studio-700 text-zinc-50 cursor-pointer">
                 Close
             </button>
@@ -217,6 +220,6 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=8"></script>
+    <script type="module" src="./script.js?v=11"></script>
 </body>
 </html>
