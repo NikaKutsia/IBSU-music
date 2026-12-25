@@ -57,7 +57,6 @@ const isConfigured = true;
             for (const ch of key) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
             return `person h${HUES[n % HUES.length]} ${b.status === 'pending' ? 'border-dashed' : ''}`;
         }
-        function isPast(dateKey, hour) { return new Date(`${dateKey}T${pad(hour)}:00:00`) <= new Date(); }
         const MEMBER_PROFILE_KEY = 'ibsu_member_profile';
 
         function saveMemberProfile(name, contact) {
@@ -171,7 +170,7 @@ const isConfigured = true;
         }
 
         function updateAlertLabel() {
-            document.getElementById('notify-label').textContent = alertsOn() ? 'Alerts On' : 'Alerts Off';
+            document.getElementById('notify-icon').src = alertsOn() ? './bell-on.png' : './bell.png';
         }
 
         window.toggleAlerts = async function() {
@@ -292,10 +291,9 @@ const isConfigured = true;
                     btn.className = 'w-full h-11 rounded-lg text-[11px] font-semibold px-1.5 flex flex-col items-center justify-center transition cursor-pointer border ';
 
                                        if (!booking) {
-                        btn.className += 'bg-emerald-500/10 hover:bg-emerald-500/25 text-emerald-400 border-emerald-500/25 hover:border-emerald-400/60';
+                        btn.className += 'open-slot';
                         btn.innerHTML = `<span>Open</span>`;
                         btn.onclick = () => openBookingModal(dateKey, h);
-                        if (isPast(dateKey, h)) { btn.disabled = true; btn.style.opacity = .35; btn.innerHTML = `<span>${formatHourRange(h)} past</span>`; }
                     } else if (booking.status === 'pending') {
                         btn.className += personClass(booking);
                         btn.innerHTML = `<span class="truncate max-w-full">${esc(booking.name)}</span><span class="text-[9px] opacity-80">Pending Approval</span>`;
@@ -362,10 +360,9 @@ const isConfigured = true;
                 btn.className = 'w-full px-4 py-3.5 rounded-xl border flex items-center justify-between transition cursor-pointer ';
 
                                 if (!booking) {
-                    btn.className += 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20';
+                    btn.className += 'open-slot';
                     btn.innerHTML = `<span class="font-semibold text-sm">${formatHourRange(h)}</span><span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20">Open • Book</span>`;
                     btn.onclick = () => openBookingModal(selDateKey, h);
-                        if (isPast(selDateKey, h)) { btn.disabled = true; btn.style.opacity = .35; btn.innerHTML = `<span>${formatHourRange(h)} past</span>`; }
                 } else if (booking.status === 'pending') {
                     btn.className += personClass(booking);
                     btn.innerHTML = `<div><div class="font-semibold text-sm text-left">${formatHourRange(h)}</div><div class="text-xs opacity-80 text-left">${esc(booking.name)}</div></div><span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/25">Pending Approval</span>`;
@@ -445,7 +442,6 @@ const isConfigured = true;
             try {
                 if (contact.replace(/\D/g, '').length < 9) throw new Error('Enter a full phone number.');
                 if (!name) throw new Error('Enter your name.');
-                if (isPast(date, hour)) throw new Error('That hour has already started.');
                 if (db && currentUser) {
                     const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'rehearsal_bookings', slotKey);
                     await runTransaction(db, async (tx) => {

@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./styles.css?v=2">
+    <link rel="stylesheet" href="./styles.css?v=5">
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
     <!-- Top Navigation Header -->
@@ -36,26 +36,20 @@
 
             <!-- Right Actions -->
             <div class="flex items-center gap-2 shrink-0">
-                <button onclick="toggleTheme()" aria-label="Switch light or dark mode" class="p-2 rounded-xl bg-studio-800 border border-zinc-700/80 cursor-pointer">
+                <button onclick="toggleTheme()" aria-label="Switch light or dark mode" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-studio-800 hover:bg-studio-700 border border-zinc-700/80 transition cursor-pointer">
                     <img id="theme-icon" src="./sun.png" alt="" class="w-5 h-5">
                 </button>
 
-                <button id="btn-notify" onclick="toggleAlerts()" title="Turn alerts on or off"
-                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-studio-800 hover:bg-studio-700 text-zinc-300 border border-zinc-700/80 transition cursor-pointer">
-                    <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
-                    <span id="notify-label">Alerts Off</span>
+                <button id="btn-notify" onclick="toggleAlerts()" aria-label="Alerts" title="Turn alerts on or off" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-studio-800 hover:bg-studio-700 border border-zinc-700/80 transition cursor-pointer">
+                    <img id="notify-icon" src="./bell.png" alt="" class="w-5 h-5">
                 </button>
 
                 <!-- Admin Mode / Requests Button -->
                 <button id="btn-admin-open" onclick="openAdminModal()"
-                    class="relative flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-100 hover:bg-white text-studio-950 transition shadow-sm cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    aria-label="Admin" title="Admin" class="relative text-zinc-300 w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-studio-800 hover:bg-studio-700 border border-zinc-700/80 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
-                    <span class="hidden sm:inline">Admin Mode</span>
-                    <span class="sm:hidden">Admin</span>
                     <span id="pending-badge" class="hidden absolute -top-2 -right-2 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-md shadow-rose-950/60 badge-pulse">0</span>
                 </button>
             </div>
@@ -64,32 +58,6 @@
 
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-
-        <!-- Controls Bar: Rolling Calendar Navigation + Legend -->
-        <div class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-studio-900 border border-zinc-800 rounded-2xl p-4 shadow-lg">
-            <!-- Rolling Range Selector -->
-            <div class="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
-                <button onclick="shiftDays(-7)" aria-label="Previous 7 Days" title="Previous 7 Days"
-                    class="p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 text-zinc-200 border border-zinc-700/60 transition cursor-pointer shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                    </svg>
-                </button>
-                <div class="px-3 text-center flex-1 sm:flex-initial sm:min-w-[200px]">
-                    <h2 id="current-range-label" class="text-base sm:text-lg font-bold text-zinc-50 tracking-tight whitespace-nowrap">Dec 24 – Jan 22</h2>
-                </div>
-                <button onclick="shiftDays(7)" aria-label="Next 7 Days" title="Next 7 Days"
-                    class="p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 text-zinc-200 border border-zinc-700/60 transition cursor-pointer shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
-                </button>
-                <button onclick="jumpToToday()"
-                    class="ml-1 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition cursor-pointer shrink-0">
-                    Today
-                </button>
-            </div>
-</div>
 
         <!-- Mobile Day Picker (Visible on < md screens) -->
         <div class="md:hidden space-y-3">
@@ -267,6 +235,6 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=4"></script>
+    <script type="module" src="./script.js?v=5"></script>
 </body>
 </html>
