@@ -322,70 +322,81 @@ const isConfigured = true;
         }
 
         // Mobile Day-Picker & Slot View
+        // Phone view: every day in one list, with a day bar that follows the scroll
+        const stickyOffset = () => 64 + document.getElementById('mobile-day-bar').offsetHeight;
+
+        function setActiveDay(key) {
+            const strip = document.getElementById('mobile-day-strip');
+            selectedMobileDateKey = key;
+            strip.querySelectorAll('button').forEach((chip) => {
+                const on = chip.dataset.day === key;
+                chip.className = `shrink-0 w-24 py-2 rounded-xl border text-center cursor-pointer ${on ? 'bg-emerald-500 text-emerald-950 border-emerald-400 font-bold' : 'bg-studio-900 text-zinc-300 border-zinc-800'}`;
+                if (on) strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
+            });
+        }
+
+        window.addEventListener('scroll', () => {
+            const sections = [...document.querySelectorAll('#mobile-slots-container section')];
+            if (!sections.length || !sections[0].offsetParent) return;
+            const current = sections.filter(x => x.getBoundingClientRect().top <= stickyOffset() + 24).pop() || sections[0];
+            if (current.dataset.day !== selectedMobileDateKey) setActiveDay(current.dataset.day);
+        }, { passive: true });
+
         function renderMobileView(dates) {
             const strip = document.getElementById('mobile-day-strip');
-            const slotsContainer = document.getElementById('mobile-slots-container');
-            const label = document.getElementById('mobile-selected-date-label');
-            if (!strip || !slotsContainer) return;
+            const list = document.getElementById('mobile-slots-container');
+            if (!strip || !list) return;
 
             const scroll = strip.scrollLeft;
             strip.innerHTML = '';
-            const todayKey = getTodayKey();
+            list.innerHTML = '';
 
-            dates.forEach((dateObj) => {
+            dates.forEach((dateObj, index) => {
                 const dateKey = formatDateObjKey(dateObj);
-                const d = dateObj.getDate();
-                const monthShort = MONTH_SHORT[dateObj.getMonth()];
-                const isSelected = dateKey === selectedMobileDateKey;
-                const isToday = dateKey === todayKey;
+                const date = `${MONTH_SHORT[dateObj.getMonth()]} ${dateObj.getDate()}`;
+                const day = WEEKDAYS[dateObj.getDay()];
+                const newWeek = index === 0 || dateObj.getDay() === 1;
 
-                const btn = document.createElement('button');
-                btn.className = `snap-start shrink-0 w-24 py-2 rounded-xl border text-center transition cursor-pointer ${
-                    isSelected
-                        ? 'bg-emerald-500 text-emerald-950 border-emerald-400 font-bold shadow-lg shadow-emerald-950/50'
-                        : 'bg-studio-900 text-zinc-300 border-zinc-800'
-                }`;
-                btn.innerHTML = `<div class="text-[10px] opacity-80">${monthShort} ${d}</div><div class="text-sm font-bold">${WEEKDAYS[dateObj.getDay()]}</div>`;
-                btn.onclick = () => {
-                    selectedMobileDateKey = dateKey;
-                    renderMobileView(dates);
+                const chip = document.createElement('button');
+                chip.dataset.day = dateKey;
+                chip.innerHTML = `<div class="text-[10px] opacity-80">${date}</div><div class="text-sm font-bold">${day}</div>`;
+                if (newWeek && index) chip.style.marginLeft = '1.75rem';
+                chip.onclick = () => {
+                    const target = list.querySelector(`section[data-day="${dateKey}"]`);
+                    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - stickyOffset() - 8, behavior: 'smooth' });
                 };
-                if (dateObj.getDay() === 1 && dateObj !== dates[0]) btn.style.marginLeft = '1.75rem';
-                strip.appendChild(btn);
+                strip.appendChild(chip);
+
+                if (newWeek) list.insertAdjacentHTML('beforeend', `<h2 class="pt-5 text-xs font-bold uppercase tracking-wider text-zinc-400">${weekTitle(dates, dateObj)}</h2>`);
+                const section = document.createElement('section');
+                section.dataset.day = dateKey;
+                section.className = 'grid grid-cols-1 gap-2.5';
+                section.innerHTML = `<h3 class="pt-2 text-base font-bold text-zinc-50">${date}, ${day}</h3>`;
+
+                HOURS.forEach((h) => {
+                    const booking = bookingsMap[formatSlotKey(dateKey, h)];
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full px-4 py-3.5 rounded-xl border flex items-center justify-between cursor-pointer ';
+                    const time = `<div class="font-semibold text-sm text-left">${formatHourRange(h)}</div>`;
+
+                    if (!booking) {
+                        btn.className += 'open-slot';
+                        btn.innerHTML = `${time}<span class="text-sm font-semibold">Open</span>`;
+                        btn.onclick = () => openBookingModal(dateKey, h);
+                    } else {
+                        const pending = booking.status === 'pending';
+                        btn.className += personClass(booking);
+                        btn.innerHTML = `<div>${time}<div class="text-xs text-left">${esc(booking.name)}</div></div><span class="text-sm font-semibold">${pending ? 'Pending' : 'Booked'}</span>`;
+                        if (pending && isMine(booking)) btn.onclick = () => openSlotInfo(booking);
+                        else { btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default'); }
+                    }
+                    section.appendChild(btn);
+                });
+                list.appendChild(section);
             });
 
             strip.scrollLeft = scroll;
-            const selDateKey = selectedMobileDateKey;
-            const sel = dates.find(x => formatDateObjKey(x) === selDateKey);
-            label.textContent = `${weekTitle(dates, sel).split(' · ')[0]} · ${MONTH_SHORT[sel.getMonth()]} ${sel.getDate()}, ${WEEKDAYS[sel.getDay()]}`;
-
-            slotsContainer.innerHTML = '';
-            HOURS.forEach((h) => {
-                const slotKey = formatSlotKey(selDateKey, h);
-                const booking = bookingsMap[slotKey];
-
-                const btn = document.createElement('button');
-                btn.className = 'w-full px-4 py-3.5 rounded-xl border flex items-center justify-between transition cursor-pointer ';
-
-                                if (!booking) {
-                    btn.className += 'open-slot';
-                    btn.innerHTML = `<span class="font-semibold text-sm">${formatHourRange(h)}</span><span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20">Open • Book</span>`;
-                    btn.onclick = () => openBookingModal(selDateKey, h);
-                } else if (booking.status === 'pending') {
-                    btn.className += personClass(booking);
-                    btn.innerHTML = `<div><div class="font-semibold text-sm text-left">${formatHourRange(h)}</div><div class="text-xs opacity-80 text-left">${esc(booking.name)}</div></div><span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/25">Pending Approval</span>`;
-                    if (isMine(booking)) btn.onclick = () => openSlotInfo(booking);
-                        else { btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default'); }
-                } else {
-                    btn.className += personClass(booking);
-
-                    btn.innerHTML = `<div><div class="font-semibold text-sm text-left">${formatHourRange(h)}</div><div class="text-xs opacity-90 text-left font-semibold">${esc(booking.name)}</div></div><span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-black/25">Booked</span>`;
-                    btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default');
-                }
-
-
-                slotsContainer.appendChild(btn);
-            });
+            setActiveDay(selectedMobileDateKey);
         }
 
         // Rolling Calendar Navigation

@@ -31,7 +31,7 @@
     
 :root{--s950:9 9 11;--s900:24 24 27;--s850:31 31 35;--s800:39 39 42;--s700:63 63 70;--z50:250 250 250;--z100:244 244 245;--z200:228 228 231;--z300:212 212 216;--z400:161 161 170;--z500:113 113 122;--z600:82 82 91;--z700:63 63 70;--z800:39 39 42;}
 html.light{--s950:244 244 245;--s900:255 255 255;--s850:250 250 250;--s800:235 235 238;--s700:212 212 216;--z50:9 9 11;--z100:24 24 27;--z200:39 39 42;--z300:63 63 70;--z400:82 82 91;--z500:113 113 122;--z600:161 161 170;--z700:212 212 216;--z800:228 228 231;}
-html.light .text-emerald-200,html.light .text-emerald-300,html.light .text-emerald-400{color:#24b65c}
+html.light .text-emerald-200,html.light .text-emerald-300,html.light .text-emerald-400{color:#2f7049}
 html.light .text-amber-200,html.light .text-amber-300,html.light .text-amber-400{color:#92400e}
 html.light .text-rose-200,html.light .text-rose-300,html.light .text-rose-400{color:#be123c}
 .person{color:#fff;border-color:rgb(0 0 0 / .2)}
@@ -47,6 +47,6 @@ html.light .text-rose-200,html.light .text-rose-300,html.light .text-rose-400{co
 .person.h270{background:#6a3fa0}
 .person.h300{background:#8e3b7a}
 .person.h330{background:#ad1457}
-.open-slot{background:#24b65c;border-color:#3f865b;color:#0c2415}
-.open-slot:hover{background:#24b65c}
+.open-slot{background:#4fa470;border-color:#3f865b;color:#0c2415}
+.open-slot:hover{background:#62b181}
 .open-slot span span,.open-slot span+span{background:rgb(255 255 255 / .35)}
