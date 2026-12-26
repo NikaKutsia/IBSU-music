@@ -10,7 +10,9 @@ const firebaseConfig = {
   appId: "1:1065268928291:web:e5fd22d47129ef38a1b696",
   measurementId: "G-941LG4P0S6"
 };
-const appId = 'ibsu-music-club';
+// PASTE your Cloudflare Worker address, without a slash at the end
+        const PUSH_URL = 'https://ibsu-push.ilovebatsxx.workers.dev';
+        const appId = 'ibsu-music-club';
 const isConfigured = true;
 
         // Saved on this device
@@ -168,7 +170,7 @@ const isConfigured = true;
         const swReady = 'serviceWorker' in navigator ? navigator.serviceWorker.register('./sw.js').catch(() => null) : Promise.resolve(null);
 
         async function triggerBrowserNotification(req) {
-            if (!isAdminUnlocked || !alertsOn()) return;
+            if (PUSH_URL || !isAdminUnlocked || !alertsOn()) return; // push covers it
             const title = 'IBSU Music Club: new request';
             const options = { body: `${req.name} requested ${req.date} at ${formatHourRange(req.hour)}` };
             try {
@@ -182,14 +184,43 @@ const isConfigured = true;
             document.getElementById('notify-icon').src = alertsOn() ? './bell-on.png' : './bell.png';
         }
 
+        // Registers this admin phone with the Worker so alerts arrive with the site closed
+        async function registerPush() {
+            const reg = await swReady;
+            await navigator.serviceWorker.ready;
+            const key = await (await fetch(PUSH_URL + '/key')).json();
+            const applicationServerKey = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+            const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+            const res = await fetch(PUSH_URL + '/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pin: ADMIN_PIN, endpoint: sub.endpoint })
+            });
+            if (!res.ok) throw new Error('Worker refused: ' + res.status);
+        }
+
         window.toggleAlerts = async function() {
             if (!('Notification' in window)) {
-                showToast('This browser can’t show alerts. Open the site in Chrome or Safari.', 'rose');
+                showToast('This browser can’t show alerts. Use Chrome, or on iPhone add the site to the Home Screen.', 'rose');
                 return;
             }
-            if (alertsOn()) save('ibsu_alerts', '0');
-            else if (await Notification.requestPermission() === 'granted') save('ibsu_alerts', '1');
-            else showToast('Notifications are blocked in browser settings.', 'amber');
+            try {
+                if (alertsOn()) {
+                    save('ibsu_alerts', '0');
+                    const sub = await (await swReady)?.pushManager?.getSubscription();
+                    await sub?.unsubscribe();
+                } else if (!isAdminUnlocked) {
+                    showToast('Log in as admin first.', 'amber');
+                } else if (await Notification.requestPermission() === 'granted') {
+                    if (PUSH_URL) await registerPush();
+                    save('ibsu_alerts', '1');
+                    showToast('Alerts on.', 'emerald');
+                } else {
+                    showToast('Notifications are blocked in browser settings.', 'amber');
+                }
+            } catch (e) {
+                showToast('Alerts failed: ' + e.message, 'rose');
+            }
             updateAlertLabel();
         };
 
@@ -470,6 +501,7 @@ const isConfigured = true;
                         if ((await tx.get(docRef)).exists()) throw new Error('Someone just took that slot.');
                         tx.set(docRef, { ...payload, serverCreatedAt: serverTimestamp() });
                     });
+                    if (PUSH_URL) fetch(PUSH_URL + '/notify', { method: 'POST', keepalive: true }).catch(console.warn);
                 } else if (!isConfigured) {
                     if (bookingsMap[slotKey]) throw new Error('Someone just took that slot.');
                     bookingsMap[slotKey] = { id: slotKey, ...payload };
