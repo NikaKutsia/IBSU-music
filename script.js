@@ -61,6 +61,13 @@ const isConfigured = true;
         function formatHourRange(hour) { return `${pad(hour)}:00–${pad(hour + 1)}:00`; }
         function getTodayKey() { return formatDateObjKey(getTodayMidnight()); }
         const HUES = [0, 28, 50, 85, 140, 172, 195, 215, 240, 270, 300, 330];
+        // Slot times are Tbilisi time (UTC+4), whatever the device's time zone
+        function hasStarted(dateKey, hour) { return Date.now() >= Date.parse(`${dateKey}T${pad(hour)}:00:00+04:00`); }
+        function closeSlot(btn, label) {
+            btn.className = btn.className.replace('cursor-pointer', 'cursor-default') + 'closed-slot';
+            btn.disabled = true;
+            btn.innerHTML = label;
+        }
         function personClass(b) {
             const key = String(b.contact || '').replace(/\D/g, '').slice(-9) || String(b.name || '').toLowerCase();
             let n = 0;
@@ -328,7 +335,9 @@ const isConfigured = true;
                     const btn = document.createElement('button');
                     btn.className = 'w-full h-11 rounded-lg text-[11px] font-semibold px-1.5 flex flex-col items-center justify-center transition cursor-pointer disabled:cursor-default border ';
 
-                                       if (!booking) {
+                                       if (!booking && hasStarted(dateKey, h)) {
+                        closeSlot(btn, '<span>Closed</span>');
+                    } else if (!booking) {
                         btn.className += 'open-slot';
                         btn.innerHTML = `<span>Open</span>`;
                         btn.onclick = () => openBookingModal(dateKey, h);
@@ -410,7 +419,9 @@ const isConfigured = true;
                     btn.className = 'w-full px-4 py-3.5 rounded-xl border flex items-center justify-between cursor-pointer ';
                     const time = `<div class="font-semibold text-sm text-left">${formatHourRange(h)}</div>`;
 
-                    if (!booking) {
+                    if (!booking && hasStarted(dateKey, h)) {
+                        closeSlot(btn, `${time}<span class="text-sm font-semibold">Closed</span>`);
+                    } else if (!booking) {
                         btn.className += 'open-slot';
                         btn.innerHTML = `${time}<span class="text-sm font-semibold">Open</span>`;
                         btn.onclick = () => openBookingModal(dateKey, h);
@@ -494,6 +505,7 @@ const isConfigured = true;
             try {
                 if (contact.replace(/\D/g, '').length < 9) throw new Error('Enter a full phone number.');
                 if (!name) throw new Error('Enter your name.');
+                if (hasStarted(date, hour)) { renderAll(); throw new Error('That slot has already started.'); }
                 remember();
                 if (db && currentUser) {
                     const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'rehearsal_bookings', slotKey);
@@ -730,5 +742,10 @@ const isConfigured = true;
         updateThemeIcon();
         updateAlertLabel();
         initFirebase();
-        setInterval(renderAll, 60000); // closes past hours, rolls over at midnight
+        setInterval(renderAll, 60000);
+        (function onTheHour() {
+            setTimeout(() => { renderAll(); onTheHour(); }, 3600000 - (Date.now() % 3600000) + 50);
+        })();
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); });
+        window.addEventListener('pageshow', renderAll); // closes past hours, rolls over at midnight
     

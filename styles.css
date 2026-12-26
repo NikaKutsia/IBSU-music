@@ -50,3 +50,4 @@ html.light .text-rose-200,html.light .text-rose-300,html.light .text-rose-400{co
 .open-slot{background:#4fa470;border-color:#3f865b;color:#0c2415}
 .open-slot:hover{background:#62b181}
 .open-slot span span,.open-slot span+span{background:rgb(255 255 255 / .35)}
+.closed-slot{background:rgb(var(--s800));border-color:rgb(var(--s700));color:rgb(var(--z500))}

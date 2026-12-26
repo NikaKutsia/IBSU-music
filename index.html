@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./styles.css?v=10">
+    <link rel="stylesheet" href="./styles.css?v=15">
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
     <!-- Top Navigation Header -->
@@ -187,6 +187,10 @@
                     <!-- Populated by JS -->
                 </div>
 
+            </div>
+        </div>
+    </div>
+
     <!-- Slot Info Modal (When clicking Pending or Approved slot) -->
     <div id="slot-info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
         <div class="bg-studio-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
@@ -215,6 +219,6 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=14"></script>
+    <script type="module" src="./script.js?v=15"></script>
 </body>
 </html>
