@@ -10,7 +10,7 @@ const firebaseConfig = {
   appId: "1:1065268928291:web:e5fd22d47129ef38a1b696",
   measurementId: "G-941LG4P0S6"
 };
-// PASTE your Cloudflare Worker address, without a slash at the end
+
         const PUSH_URL = 'https://ibsu-push.ilovebatsxx.workers.dev';
         const appId = 'ibsu-music-club';
 const isConfigured = true;
