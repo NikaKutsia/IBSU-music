@@ -505,6 +505,7 @@ const isConfigured = true;
             try {
                 if (contact.replace(/\D/g, '').length < 9) throw new Error('Enter a full phone number.');
                 if (!name) throw new Error('Enter your name.');
+                if (!load('ibsu_rules_ok') && !(await askRules())) return;
                 if (hasStarted(date, hour)) { renderAll(); throw new Error('That slot has already started.'); }
                 remember();
                 if (db && currentUser) {
@@ -532,6 +533,34 @@ const isConfigured = true;
                 submitBtn.textContent = 'Send Request';
             }
         };
+
+        // First request on this device: show the guidelines from rules.html and ask to agree
+        async function askRules() {
+            const res = await fetch('./rules.html', { cache: 'no-cache' }).catch(() => null);
+            if (!res || !res.ok) throw new Error('Could not load the room rules. Please try again.');
+            const page = new DOMParser().parseFromString(await res.text(), 'text/html');
+            const lists = [...page.querySelectorAll('main ol')];
+            const rules = lists.map((ol) => `<h3 class="font-bold text-zinc-50">${ol.closest('section').previousElementSibling.textContent}</h3><ol class="list-decimal pl-5 space-y-2">${ol.innerHTML}</ol>`).join('');
+
+            return new Promise((resolve) => {
+                const box = document.createElement('div');
+                box.className = 'fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/75';
+                box.innerHTML = `<div class="bg-studio-900 border border-zinc-700 rounded-2xl max-w-md w-full p-5 space-y-4">
+                    <div class="overflow-y-auto space-y-3 text-sm text-zinc-300" style="max-height:55vh">${rules}</div>
+                    <label class="flex items-center gap-3 text-sm font-semibold text-zinc-50 cursor-pointer"><input type="checkbox" class="w-5 h-5 shrink-0"> I understand and agree to these rules</label>
+                    <div class="flex gap-2">
+                        <button type="button" data-no class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-studio-800 text-zinc-50 cursor-pointer">Cancel</button>
+                        <button type="button" data-yes disabled class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-emerald-950 cursor-pointer disabled:opacity-40 disabled:cursor-default">Agree and send</button>
+                    </div>
+                </div>`;
+                const yes = box.querySelector('[data-yes]');
+                box.querySelector('input').onchange = (e) => { yes.disabled = !e.target.checked; };
+                const done = (ok) => { box.remove(); if (ok) save('ibsu_rules_ok', '1'); resolve(ok); };
+                yes.onclick = () => done(true);
+                box.querySelector('[data-no]').onclick = () => done(false);
+                document.body.appendChild(box);
+            });
+        }
 
         // Slot Info Modal
                window.openSlotInfo = function(booking) {
