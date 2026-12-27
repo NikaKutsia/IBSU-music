@@ -81,3 +81,6 @@ body, body * { font-family: "Noto Sans Georgian", system-ui, sans-serif !importa
 
 /* all-day and blocked names match the size of "Open" */
 #grid-body button.closed-slot, #grid-body button.open-slot, #mobile-slots-container button.closed-slot * { font-size: 14px; }
+
+/* "Booking as" and "Not you? Change" share one gray */
+#booking-as .text-xs, #booking-as button { color: rgb(var(--z400)); }

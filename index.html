@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css?v=26">
     <link rel="stylesheet" href="./tw.css?v=34">
-    <link rel="stylesheet" href="./calendar.css?v=7">
+    <link rel="stylesheet" href="./calendar.css?v=8">
 <style>.is-offline .open-slot{filter:grayscale(1);opacity:.45;pointer-events:none}</style>
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -119,7 +119,7 @@
                 <input type="hidden" id="booking-hour">
 
                 <div id="booking-as" class="hidden flex items-center justify-between gap-3 p-3 rounded-xl bg-studio-950 border border-zinc-800">
-                    <div class="min-w-0"><div class="text-xs text-zinc-400">Booking as</div><div id="booking-as-name" class="text-sm text-zinc-300 truncate"></div></div>
+                    <div class="min-w-0"><div class="text-xs text-zinc-400">Booking as</div><div id="booking-as-name" class="text-sm text-zinc-50 truncate"></div></div>
                     <button type="button" onclick="document.getElementById('booking-as').classList.add('hidden'); ['req-name','req-contact'].forEach(id => document.getElementById(id).closest('div').classList.remove('hidden'))" class="shrink-0 text-xs text-zinc-400 underline cursor-pointer">Not you? Change</button>
                 </div>
 
