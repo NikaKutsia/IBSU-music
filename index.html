@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./styles.css?v=21">
+    <link rel="stylesheet" href="./styles.css?v=25">
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
     <!-- Top Navigation Header -->
@@ -129,14 +129,15 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Your Name / Band <span class="text-rose-400">*</span></label>
-                    <input type="text" id="req-name" required maxlength="40"
+                    <input type="text" id="req-name" required maxlength="100"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-studio-950 border border-zinc-700 text-sm text-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 transition">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Phone Number <span class="text-rose-400">*</span></label>
-                    <input type="tel" id="req-contact" required maxlength="20"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-studio-950 border border-zinc-700 text-sm text-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 transition">
+                    <span class="relative block"><span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-zinc-400 pointer-events-none">(+995)</span>
+                    <input type="tel" id="req-contact" required maxlength="20" inputmode="numeric" style="padding-left:5.25rem" oninput="let d=this.value.replace(/\D/g,''); if(d.length>9&&d.startsWith('995')) d=d.slice(3); this.value=d.slice(0,9)"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-studio-950 border border-zinc-700 text-sm text-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 transition"></span>
                 </div>
 
                 <label class="block text-xs font-semibold text-zinc-300">How long?
@@ -246,7 +247,7 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=24"></script>
+    <script type="module" src="./script.js?v=25"></script>
 <style>#menu-wrap:has(.bg-rose-500:not(.hidden)) #menu-btn::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:9px;background:#f43f5e}</style>
     <script>
         document.addEventListener('click', (e) => {

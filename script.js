@@ -509,9 +509,10 @@ const isConfigured = true;
             }
 
             const name = document.getElementById('req-name').value.trim();
-            const phone = document.getElementById('req-contact').value.trim();
-            const known = !!name && phone.replace(/\D/g, '').length >= 9;
-            document.getElementById('booking-as-name').textContent = `${name} · ${phone}`;
+            const phone = document.getElementById('req-contact').value.replace(/\D/g, '').slice(-9);
+            document.getElementById('req-contact').value = phone;
+            const known = !!name && phone.length === 9;
+            document.getElementById('booking-as-name').textContent = `${name} · +995 ${phone}`;
             showFields(!known);
             const length = document.getElementById('req-hours');
             if (isAdminUnlocked) length.insertAdjacentHTML('afterbegin', '<option value="day">All day (block this date)</option>');
@@ -559,7 +560,8 @@ const isConfigured = true;
                        const date = document.getElementById('booking-date').value;
             const hour = Number(document.getElementById('booking-hour').value);
             const name = document.getElementById('req-name').value.trim();
-            const contact = document.getElementById('req-contact').value.trim();
+            const digits = document.getElementById('req-contact').value.replace(/\D/g, '');
+            const contact = digits ? `+995 ${digits}` : '';
                         saveMemberProfile(name, contact);
 
 
@@ -579,7 +581,7 @@ const isConfigured = true;
             const remember = () => save('ibsu_mine', JSON.stringify({ ...myRequests(), ...Object.fromEntries(items.map(x => [x.slotKey, x.createdAt])) }));
 
             try {
-                if (contact.replace(/\D/g, '').length < 9) throw new Error('Enter a full phone number.');
+                if (digits.length !== 9) throw new Error('Enter the 9 digits after +995.');
                 if (!name) throw new Error('Enter your name.');
                 if (!load('ibsu_rules_ok') && !(await askRules())) return;
                 if (hasStarted(date, hour)) { renderAll(); throw new Error('That slot has already started.'); }
