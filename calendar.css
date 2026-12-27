@@ -84,3 +84,7 @@ body, body * { font-family: "Noto Sans Georgian", system-ui, sans-serif !importa
 
 /* "Booking as" and "Not you? Change" share one gray */
 #booking-as .text-xs, #booking-as button { color: rgb(var(--z400)); }
+
+/* header text stays light in both themes */
+header h1 { color: #fff !important; }
+header p, header p span#sync-status { color: #d6e6f8 !important; }
