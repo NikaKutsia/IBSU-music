@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap');
 /* Calendar-app look: flat, square-ish, thin lines. Colors come from the existing palette. */
 .rounded-2xl, .rounded-xl { border-radius: 8px; }
 .rounded-lg { border-radius: 5px; }
@@ -40,16 +39,16 @@ header::after { content: ""; display: block; height: 14px; /* piano keys */
   background:
     repeating-linear-gradient(90deg, transparent 0 14px, #111 14px 24px, transparent 24px 38px, #111 38px 48px, transparent 48px 76px, #111 76px 86px, transparent 86px 100px, #111 100px 110px, transparent 110px 124px, #111 124px 134px, transparent 134px 152px) top / 100% 9px no-repeat,
     repeating-linear-gradient(90deg, #f4f4f0 0 18px, #8b8f98 18px 19px); }
-header h1 { font-family: Fredoka, Inter, sans-serif; font-size: 1.35rem; color: #fff; }
+header h1 { font-size: 1.35rem; color: #fff; }
 header p, header p span { color: #d6e6f8; }
 header #menu-btn { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .35); color: #fff; }
 header img[alt="IBSU"] { border-radius: 50%; background: #fff; padding: 2px; }
 #mobile-day-bar { top: 78px; }
 
-#grid-body tr td[colspan]:only-child span, #mobile-slots-container h2 { display: inline-block; background: #1456a6; color: #fff; padding: 4px 12px; border-radius: 99px; font-family: Fredoka, Inter, sans-serif; font-size: 13px; }
+#grid-body tr td[colspan]:only-child span, #mobile-slots-container h2 { display: inline-block; background: #1456a6; color: #fff; padding: 4px 12px; border-radius: 99px; font-size: 13px; }
 #mobile-slots-container h2 { margin-top: 18px; }
-#mobile-slots-container h3 { font-family: Fredoka, Inter, sans-serif; font-size: 1.2rem; }
-#grid-body button.person, #mobile-slots-container button.person { border-radius: 10px; border-left: 0; border-bottom: 3px solid rgb(0 0 0 / .28); font-family: Fredoka, Inter, sans-serif; }
+#mobile-slots-container h3 { font-size: 1.2rem; }
+#grid-body button.person, #mobile-slots-container button.person { border-radius: 10px; border-left: 0; border-bottom: 3px solid rgb(0 0 0 / .28); }
 #grid-body button.person { text-align: center; }
 #mobile-day-strip button.bg-emerald-500 { background: #1456a6; color: #fff; border-radius: 12px; border-bottom-color: transparent; }
 
@@ -59,7 +58,7 @@ header img[alt="IBSU"] { border-radius: 50%; background: #fff; padding: 2px; }
 .person.h240{background:#8a8a22} .person.h270{background:#8a5cc7} .person.h300{background:#b04f9e} .person.h330{background:#dc4c80}
 
 /* free times just say Open */
-#grid-body button.open-slot { background: transparent; border: 0; color: #5b9fe6; font-family: Fredoka, Inter, sans-serif; font-size: 14px; }
+#grid-body button.open-slot { background: transparent; border: 0; color: #5b9fe6; font-size: 14px; }
 html.light #grid-body button.open-slot { color: #1456a6; }
 #grid-body button.open-slot:hover, #grid-body button.open-slot:focus-visible { background: #1456a6; color: #fff; }
 
@@ -73,3 +72,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 #mobile-slots-container, #mobile-day-bar { background: rgb(var(--s900)); }
 #mobile-slots-container { padding-left: 10px; padding-right: 10px; border-radius: 0 0 8px 8px; }
 #mobile-day-bar { padding-left: 10px; padding-right: 10px; border-radius: 8px 8px 0 0; }
+
+/* one font everywhere, English and Georgian */
+body, body * { font-family: "Noto Sans Georgian", system-ui, sans-serif !important; }
+
+/* menu: three staggered lines (Font Awesome) */
+.menu-bars { width: 20px; height: 20px; background: #fff; -webkit-mask: url("https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/svgs/solid/bars-staggered.svg") center / contain no-repeat; mask: url("https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/svgs/solid/bars-staggered.svg") center / contain no-repeat; }
