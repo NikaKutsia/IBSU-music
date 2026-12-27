@@ -485,7 +485,7 @@ const isConfigured = true;
                window.openBookingModal = function(dateKey, hour) {
             document.getElementById('booking-date').value = dateKey;
             document.getElementById('booking-hour').value = hour;
-            document.getElementById('modal-slot-subtitle').textContent = `${dateKey} • ${formatHourRange(hour)}`;
+            document.getElementById('modal-slot-subtitle').textContent = (d => `${WEEKDAYS[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`)(new Date(`${dateKey}T00:00:00`));
             document.getElementById('booking-form').reset();
             document.getElementById('req-hours').innerHTML = [1, 2, 3].filter(n => HOURS.includes(hour + n - 1)).map((n) => {
                 const taken = Array.from({ length: n }, (_, i) => bookingsMap[formatSlotKey(dateKey, hour + i)]).some(Boolean);
@@ -504,7 +504,7 @@ const isConfigured = true;
             const phone = document.getElementById('req-contact').value.replace(/\D/g, '').slice(-9);
             document.getElementById('req-contact').value = phone;
             const known = !!name && phone.length === 9;
-            document.getElementById('booking-as-name').textContent = `${name} · +995 ${phone}`;
+            document.getElementById('booking-as-name').textContent = `${name} | +995 ${phone}`;
             showFields(!known);
             const length = document.getElementById('req-hours');
             if (isAdminUnlocked) length.insertAdjacentHTML('afterbegin', '<option value="day">All day (block this date)</option>');
