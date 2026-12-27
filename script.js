@@ -24,8 +24,8 @@ const isConfigured = true;
         const wideScreen = window.matchMedia('(min-width: 768px)');
         const HOURS = [13, 14, 15, 16, 17, 18, 19, 20, 21]; // 13:00-14:00 ... 21:00-22:00
         const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        const WEEKS = 4;
-        const isGone = (dateKey, hour) => hasStarted(dateKey, bookingsMap[formatSlotKey(dateKey, hour)] ? hour + 1 : hour);
+        const WEEKS = 3;
+        const isGone = () => false; // started hours stay on the calendar as Closed
         const notOver = (b) => !hasStarted(b.date, b.hour + 1);
         function weekTitle(dates, first) {
             const week = dates.filter(d => d >= first).slice(0, 7 - (first.getDay() + 6) % 7);
@@ -46,7 +46,7 @@ const isConfigured = true;
 
         let bookingsMap = {}; // keyed by "YYYY-MM-DD_HH"
         let isAdminUnlocked = load('ibsu_admin') === '1';
-        let currentAdminTab = 'pending';
+        let currentAdminTab = 'active';
         let initialSnapshotLoaded = false;
 
         let db = null;
@@ -155,13 +155,16 @@ const isConfigured = true;
 
                     snapshot.docChanges().forEach((change) => {
                         const data = change.doc.data();
-                        if (initialSnapshotLoaded && change.type === 'added' && data.status === 'pending') {
+                        if (initialSnapshotLoaded && change.type === 'added' && data.status !== 'blocked' && !isMine({ ...data })) {
                             addedPending.push({ id: change.doc.id, ...data });
                         }
                     });
 
                     snapshot.forEach((docSnap) => {
-                        newMap[docSnap.id] = { id: docSnap.id, ...docSnap.data() };
+                        const data = docSnap.data();
+                        // requests left over from the old approval system count as bookings
+                        if (data.status === 'pending' && !hasStarted(data.date, data.hour)) data.status = 'approved';
+                        newMap[docSnap.id] = { id: docSnap.id, ...data };
                     });
 
                     bookingsMap = newMap;
@@ -467,7 +470,7 @@ const isConfigured = true;
                         btn.onclick = () => openBookingModal(dateKey, h);
                     } else if (booking.status === 'blocked') {
                         const n = blockLength(dateKey, h);
-                        const whole = n === HOURS.filter(x => !isGone(dateKey, x)).length;
+                        const whole = n === HOURS.filter(x => !hasStarted(dateKey, x) || bookingsMap[formatSlotKey(dateKey, x)]?.status === 'blocked').length;
                         const span = whole ? 'All day' : `${pad(h)}:00–${pad(h + n)}:00`;
                         blockedSlot(btn, `<div class="font-semibold text-sm">${span}</div><span class="text-sm font-semibold">${esc(booking.name)}</span>`, booking);
                     } else {
@@ -493,10 +496,10 @@ const isConfigured = true;
             document.getElementById('booking-hour').value = hour;
             document.getElementById('modal-slot-subtitle').textContent = `${dateKey} • ${formatHourRange(hour)}`;
             document.getElementById('booking-form').reset();
-            let free = 1;
-            while (free < 3 && HOURS.includes(hour + free) && !bookingsMap[formatSlotKey(dateKey, hour + free)]) free++;
-            document.getElementById('req-hours').innerHTML = Array.from({ length: free }, (_, i) =>
-                `<option value="${i + 1}">${i + 1} hour${i ? 's' : ''} (${pad(hour)}:00–${pad(hour + i + 1)}:00)</option>`).join('');
+            document.getElementById('req-hours').innerHTML = [1, 2, 3].filter(n => HOURS.includes(hour + n - 1)).map((n) => {
+                const taken = Array.from({ length: n }, (_, i) => bookingsMap[formatSlotKey(dateKey, hour + i)]).some(Boolean);
+                return `<option value="${n}" ${taken ? 'data-taken' : ''}>${n} hour${n > 1 ? 's' : ''} (${pad(hour)}:00–${pad(hour + n)}:00)</option>`;
+            }).join('');
 
             const savedProfile = getMemberProfile();
             if (savedProfile && savedProfile.name) {
@@ -539,6 +542,7 @@ const isConfigured = true;
                 }
                 button.textContent = day ? 'Block whole day' : normal;
             };
+            drawLengths();
             document.getElementById('booking-modal').classList.remove('hidden');
         };
 
@@ -572,7 +576,7 @@ const isConfigured = true;
                 hour,
                 name,
                 contact,
-                status: 'pending',
+                status: 'approved',
                 createdAt: new Date().toISOString()
             };
             const count = Number(document.getElementById('req-hours').value) || 1;
@@ -658,7 +662,8 @@ const isConfigured = true;
             const cancel = document.getElementById('info-cancel');
             cancel.classList.toggle('hidden', !isMine(booking));
             cancel.onclick = () => cancelMyRequest(booking);
-            const admin = isAdminUnlocked && booking.status === 'pending';
+            const admin = isAdminUnlocked;
+            if (admin) cancel.classList.add('hidden');
             document.getElementById('info-admin').classList.toggle('hidden', !admin);
             document.getElementById('info-approve').onclick = async () => { await approveBooking(booking.slotKey); closeSlotInfo(); };
             document.getElementById('info-reject').onclick = async () => { await rejectOrCancelBooking(booking.slotKey); closeSlotInfo(); };
@@ -711,7 +716,7 @@ const isConfigured = true;
                 const d = new Date(`${b.date}T00:00:00`);
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-studio-950 border border-zinc-800';
-                row.innerHTML = `<div><div class="text-sm font-bold text-zinc-50">${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${WEEKDAYS[d.getDay()]}</div><div class="text-xs text-zinc-400">${rangeOf(b)} · ${b.status === 'pending' ? 'Pending' : 'Approved'}</div></div><button class="px-3 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white cursor-pointer">Cancel</button>`;
+                row.innerHTML = `<div><div class="text-sm font-bold text-zinc-50">${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${WEEKDAYS[d.getDay()]}</div><div class="text-xs text-zinc-400">${rangeOf(b)} · Booked</div></div><button class="px-3 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white cursor-pointer">Cancel</button>`;
                 row.querySelector('button').onclick = () => cancelMyRequest(b);
                 list.appendChild(row);
             });
@@ -720,9 +725,9 @@ const isConfigured = true;
             const box = document.createElement('div');
             box.className = 'fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/75';
             box.innerHTML = `<div class="bg-studio-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-6 space-y-3 text-center">
-                <h3 class="text-lg font-bold text-zinc-50">Request sent!</h3>
-                <p class="text-sm text-zinc-400">It’s waiting for an admin to approve it.</p>
-                <button data-notify class="hidden w-full py-2.5 rounded-xl text-sm font-semibold border border-zinc-700 text-zinc-50 cursor-pointer">Notify me when it’s answered</button>
+                <h3 class="text-lg font-bold text-zinc-50">Booked!</h3>
+                <p class="text-sm text-zinc-400">Your time is reserved.</p>
+                <button data-notify class="hidden w-full py-2.5 rounded-xl text-sm font-semibold border border-zinc-700 text-zinc-50 cursor-pointer">Notify me if it’s cancelled</button>
                 <p data-hint class="hidden text-xs text-zinc-500">For notifications, open this site in Chrome, or on iPhone add it to your Home Screen.</p>
                 <button data-mine class="w-full py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-white cursor-pointer">View my bookings</button>
                 <button data-ok class="w-full py-2.5 rounded-xl text-sm font-semibold bg-studio-800 text-zinc-50 cursor-pointer">OK</button>
@@ -756,15 +761,13 @@ const isConfigured = true;
             if (!confirm(`Block the whole day, ${date}?${taken ? ` ${taken} booked hour(s) stay as they are.` : ''}`)) return;
             const createdAt = new Date().toISOString();
             const name = document.getElementById('req-name').value.trim() || 'Blocked';
-            const items = free.map(x => ({ slotKey: formatSlotKey(date, x), date, hour: x, name, contact: '', status: 'pending', createdAt }));
+            const items = free.map(x => ({ slotKey: formatSlotKey(date, x), date, hour: x, name, contact: '', status: 'blocked', createdAt }));
             try {
                 if (db) {
-                    // created as pending because the database rules require it, then switched to blocked
                     await runTransaction(db, async (tx) => {
                         for (const x of items) if ((await tx.get(slotRef(x.slotKey))).exists()) throw new Error('A slot was just taken. Try again.');
                         items.forEach(x => tx.set(slotRef(x.slotKey), x));
                     });
-                    await runTransaction(db, async (tx) => items.forEach(x => tx.update(slotRef(x.slotKey), { status: 'blocked' })));
                 } else {
                     items.forEach(x => { bookingsMap[x.slotKey] = { ...x, status: 'blocked' }; });
                     save('ibsu_demo', JSON.stringify(bookingsMap));
@@ -793,6 +796,30 @@ const isConfigured = true;
                 try { await changeGroup(booking, null); } catch (e) { showToast(e.message, 'rose'); }
             };
         }
+        // Collapsible "How long?" list (a native list can't explain why a choice is grey)
+        function drawLengths() {
+            const select = document.getElementById('req-hours');
+            let ui = document.getElementById('len-ui');
+            if (!ui) {
+                ui = document.createElement('div');
+                ui.id = 'len-ui';
+                select.closest('label').after(ui);
+                select.classList.add('hidden');
+            }
+            const row = 'w-full px-3 py-2.5 text-left text-sm cursor-pointer';
+            ui.innerHTML = `<button type="button" class="${row} rounded-xl bg-studio-950 border border-zinc-700 text-zinc-50 flex justify-between"><span>${select.selectedOptions[0].textContent}</span><span>▾</span></button>
+                <div class="hidden mt-1 rounded-xl bg-studio-950 border border-zinc-700 overflow-hidden">${[...select.options].map(o => `<button type="button" data-v="${o.value}" class="${row} ${o.hasAttribute('data-taken') ? 'text-zinc-600' : 'text-zinc-50'}">${o.textContent}</button>`).join('')}</div>`;
+            const [toggle, panel] = ui.children;
+            toggle.onclick = () => panel.classList.toggle('hidden');
+            panel.querySelectorAll('button').forEach((item) => {
+                item.onclick = () => {
+                    if (select.querySelector(`option[value="${item.dataset.v}"]`).hasAttribute('data-taken')) return showToast('That time is already booked.', 'rose');
+                    select.value = item.dataset.v;
+                    select.onchange?.();
+                    drawLengths();
+                };
+            });
+        }
         window.openMine = function() {
             const box = document.createElement('div');
             box.id = 'mine-modal';
@@ -807,7 +834,7 @@ const isConfigured = true;
             renderMine();
         };
 
-        const canOpen = (b) => isMine(b) || (isAdminUnlocked && b.status === 'pending');
+        const canOpen = (b) => isMine(b) || (isAdminUnlocked && b.status !== 'blocked');
 
         // Requests sent from this device
         function myRequests() { try { return JSON.parse(load('ibsu_mine')) || {}; } catch (e) { return {}; } }
@@ -865,14 +892,8 @@ const isConfigured = true;
 
         window.setAdminTab = function(tab) {
             currentAdminTab = tab;
-            const tabPending = document.getElementById('tab-pending');
-            const tabApproved = document.getElementById('tab-approved');
-            if (tab === 'pending') {
-                tabPending.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer';
-                tabApproved.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 text-zinc-400 border border-zinc-700 hover:text-zinc-200 cursor-pointer';
-            } else {
-                tabApproved.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40 cursor-pointer';
-                tabPending.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 text-zinc-400 border border-zinc-700 hover:text-zinc-200 cursor-pointer';
+            for (const name of ['active', 'history']) {
+                document.getElementById('tab-' + name).className = `flex-1 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${name === tab ? 'bg-emerald-500 text-white border-emerald-400' : 'bg-studio-800 text-zinc-400 border-zinc-700'}`;
             }
             renderAdminList();
         };
@@ -899,45 +920,41 @@ const isConfigured = true;
         function renderAdminList() {
             const list = document.getElementById('admin-requests-list');
             if (!list) return;
+            // cancelled bookings are deleted, so everything here really was booked
+            const all = Object.values(bookingsMap)
+                .filter(b => b.status === 'approved' && isFirst(b))
+                .sort((a, b) => a.slotKey.localeCompare(b.slotKey));
+            const empty = (t) => `<div class="text-center py-12 text-xs text-zinc-500">${t}</div>`;
+            const when = (b) => {
+                const d = new Date(`${b.date}T00:00:00`);
+                return `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${WEEKDAYS[d.getDay()]} · ${rangeOf(b)}`;
+            };
+            const card = 'p-4 rounded-xl bg-studio-950 border border-zinc-800';
 
-            const items = Object.values(bookingsMap)
-                .filter(b => b.status === currentAdminTab && isFirst(b) && groupOf(b).some(notOver))
-                .sort((a, b) => (a.date + pad(a.hour)).localeCompare(b.date + pad(b.hour)));
-
-            if (items.length === 0) {
-                list.innerHTML = `<div class="text-center py-12 text-xs text-zinc-500">No ${currentAdminTab} bookings right now.</div>`;
+            if (currentAdminTab === 'active') {
+                const items = all.filter(b => groupOf(b).some(notOver));
+                list.innerHTML = items.length ? items.map(b => `<div class="${card} space-y-2">
+                    <div class="text-sm font-bold text-zinc-50">${esc(b.name)}</div>
+                    <div class="text-xs font-semibold text-emerald-400">${when(b)}</div>
+                    <div class="text-xs text-zinc-300">${esc(b.contact)}</div>
+                    <button onclick="rejectOrCancelBooking('${b.slotKey}')" class="w-full py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white cursor-pointer">Cancel booking</button>
+                </div>`).join('') : empty('No active bookings.');
                 return;
             }
-
-            list.innerHTML = '';
-            items.forEach((b) => {
-                const card = document.createElement('div');
-                card.className = 'p-4 rounded-xl bg-studio-950 border border-zinc-800 space-y-2.5';
-                                card.innerHTML = `
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <div class="text-sm font-bold text-zinc-50">${esc(b.name)}</div>
-                            <div class="text-xs font-semibold text-emerald-400">${b.date} • ${rangeOf(b)}</div>
-                        </div>
-                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${b.status === 'pending' ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'}">${b.status}</span>
-                    </div>
-                    <div class="text-xs text-zinc-300 space-y-1">
-                        <div><span class="text-zinc-500">Phone:</span> ${esc(b.contact)}</div>
-                    </div>
-                    <div class="pt-1 flex items-center gap-2">
-                        ${b.status === 'pending' ? `
-                            <button onclick="approveBooking('${b.slotKey || b.id}')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-white transition cursor-pointer">
-                                Approve
-                            </button>
-                        ` : ''}
-                        <button onclick="rejectOrCancelBooking('${b.slotKey || b.id}')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-studio-800 hover:bg-rose-500/20 text-rose-400 border border-zinc-700 hover:border-rose-500/50 transition cursor-pointer">
-                            ${b.status === 'pending' ? 'Reject' : 'Cancel Slot'}
-                        </button>
-                    </div>
-                `;
-
-                list.appendChild(card);
+            const people = new Map();
+            all.forEach((b) => {
+                const id = String(b.contact).replace(/\D/g, '').slice(-9);
+                const p = people.get(id) || { items: [] };
+                p.items.push(b);
+                p.latest = !p.latest || b.createdAt > p.latest.createdAt ? b : p.latest;
+                people.set(id, p);
             });
+            const open = new Set([...list.querySelectorAll('details[open]')].map(x => x.dataset.id));
+            const sorted = [...people].sort((a, b) => a[1].latest.name.localeCompare(b[1].latest.name));
+            list.innerHTML = sorted.length ? sorted.map(([id, p]) => `<details data-id="${id}" class="${card}" ${open.has(id) ? 'open' : ''}>
+                <summary class="flex justify-between gap-3 cursor-pointer text-sm font-bold text-zinc-50"><span class="min-w-0 truncate">${esc(p.latest.name)}</span><span class="shrink-0 text-emerald-400">${p.items.length}</span></summary>
+                <div class="pt-3 space-y-1 text-xs text-zinc-300"><div class="text-zinc-500">${esc(p.latest.contact)}</div>${p.items.slice().reverse().map(b => `<div>${when(b)}</div>`).join('')}</div>
+            </details>`).join('') : empty('No bookings yet.');
         }
 
         window.approveBooking = async function(slotKey) {
