@@ -282,14 +282,14 @@ const isConfigured = true;
         // Toast Helper
         function showToast(message, color = 'emerald') {
             const container = document.getElementById('toast-container');
-            const colors = {
-                emerald: 'bg-studio-900 border-emerald-500/50 text-emerald-200',
-                amber: 'bg-studio-900 border-amber-500/50 text-amber-200',
-                rose: 'bg-studio-900 border-rose-500/50 text-rose-200',
-            };
+            const icons = { emerald: '1f3b5', amber: '26a0', rose: '1f507' };
             const el = document.createElement('div');
-            el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300 ${colors[color] || colors.emerald}`;
-            el.textContent = message;
+            el.className = `toast toast-${color} pointer-events-auto transition-all duration-300`;
+            el.setAttribute('role', 'status');
+            const icon = new Image();
+            icon.src = `https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/${icons[color] || icons.emerald}.svg`;
+            icon.alt = '';
+            el.append(icon, message);
             container.appendChild(el);
             setTimeout(() => {
                 el.style.opacity = '0';
@@ -712,11 +712,9 @@ const isConfigured = true;
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-studio-950 border border-zinc-800';
                 row.innerHTML = `<div><div class="text-sm font-bold text-zinc-50">${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${WEEKDAYS[d.getDay()]}</div><div class="text-xs text-zinc-400">${rangeOf(b)} · Booked</div></div><div class="flex flex-col gap-1.5 shrink-0">
-                    <button data-again class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-white cursor-pointer">Book again</button>
                     <button data-cal class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 text-zinc-50 cursor-pointer">Add to calendar</button>
                     <button data-cancel class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white cursor-pointer">Cancel</button></div>`;
                 row.querySelector('[data-cancel]').onclick = () => cancelMyRequest(b);
-                row.querySelector('[data-again]').onclick = () => bookAgain(b);
                 row.querySelector('[data-cal]').onclick = () => addToCalendar(b);
                 list.appendChild(row);
             });
@@ -804,18 +802,6 @@ const isConfigured = true;
                     drawLengths();
                 };
             });
-        }
-        // Same weekday and time, one week later
-        function bookAgain(b) {
-            const next = new Date(`${b.date}T00:00:00`);
-            next.setDate(next.getDate() + 7);
-            const key = formatDateObjKey(next), count = groupOf(b).length;
-            if (!getRollingDates().some(d => formatDateObjKey(d) === key)) return showToast('Next week isn’t open yet.', 'amber');
-            if (Array.from({ length: count }, (_, i) => bookingsMap[formatSlotKey(key, b.hour + i)]).some(Boolean)) return showToast('That time is already booked.', 'rose');
-            document.getElementById('mine-modal').remove();
-            openBookingModal(key, b.hour);
-            document.getElementById('req-hours').value = String(count);
-            drawLengths();
         }
         function addToCalendar(b) {
             const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');

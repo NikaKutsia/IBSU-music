@@ -88,3 +88,20 @@ body, body * { font-family: "Noto Sans Georgian", system-ui, sans-serif !importa
 /* header text stays light in both themes */
 header h1 { color: #fff !important; }
 header p, header p span#sync-status { color: #d6e6f8 !important; }
+
+/* phone: separate day cards and roomier time slots */
+#mobile-day-strip { gap: 10px; padding: 4px 0 8px; }
+#mobile-day-strip button { width: 6rem; padding: 12px 0; border-radius: 16px; border: 1px solid rgb(var(--z700)); border-bottom-width: 4px; background: rgb(var(--s800)); }
+#mobile-day-strip button.bg-emerald-500 { background: #1456a6; border-color: #5b9fe6; border-radius: 16px; }
+#mobile-slots-container section { gap: 10px; }
+#mobile-slots-container section button { min-height: 60px; border-radius: 12px; padding-left: 14px; padding-right: 14px; }
+#mobile-slots-container section button.open-slot { border: 1px solid rgb(var(--z700)); background: rgb(var(--s850)); }
+#mobile-slots-container h2 { margin-top: 24px; }
+#mobile-slots-container h3 { margin: 10px 0 4px; }
+
+/* pop-up messages */
+#toast-container { left: 50%; right: auto; transform: translateX(-50%); width: calc(100% - 32px); max-width: 360px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+.toast { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #1456a6; color: #fff; font-size: 14px; border-bottom: 4px solid #5b9fe6; }
+.toast img { width: 22px; height: 22px; flex-shrink: 0; }
+.toast-amber { border-bottom-color: #fbbf24; }
+.toast-rose { border-bottom-color: #fb7185; }
