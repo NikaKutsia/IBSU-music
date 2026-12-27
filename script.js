@@ -356,6 +356,8 @@ const isConfigured = true;
                     const td = document.createElement('td');
                     td.className = 'p-1.5 border-l border-zinc-800/50';
                     if (isGone(dateKey, h)) { tr.appendChild(td); return; }
+                    if (continuesBlock(dateKey, h)) return;
+                    if (bookingsMap[formatSlotKey(dateKey, h)]?.status === 'blocked') td.colSpan = blockLength(dateKey, h);
 
                     const btn = document.createElement('button');
                     btn.className = 'w-full h-11 rounded-lg text-[11px] font-semibold px-1.5 flex flex-col items-center justify-center transition cursor-pointer disabled:cursor-default border ';
@@ -367,7 +369,7 @@ const isConfigured = true;
                         btn.innerHTML = `<span>Open</span>`;
                         btn.onclick = () => openBookingModal(dateKey, h);
                     } else if (booking.status === 'blocked') {
-                        blockedSlot(btn, '<span>Blocked</span>', booking);
+                        blockedSlot(btn, `<span class="text-center">${esc(booking.name)}</span>`, booking);
                     } else if (booking.status === 'pending') {
                         btn.className += personClass(booking);
                         btn.innerHTML = `<span class="truncate max-w-full">${esc(booking.name)}</span><span class="text-[9px] opacity-80">Pending Approval</span>`;
@@ -442,7 +444,7 @@ const isConfigured = true;
                 section.innerHTML = `<h3 class="pt-2 text-base font-bold text-zinc-50">${date}, ${day}</h3>`;
 
                 HOURS.forEach((h) => {
-                    if (isGone(dateKey, h)) return;
+                    if (isGone(dateKey, h) || continuesBlock(dateKey, h)) return;
                     const booking = bookingsMap[formatSlotKey(dateKey, h)];
                     const btn = document.createElement('button');
                     btn.className = 'w-full px-4 py-3.5 rounded-xl border flex items-center justify-between cursor-pointer ';
@@ -455,7 +457,10 @@ const isConfigured = true;
                         btn.innerHTML = `${time}<span class="text-sm font-semibold">Open</span>`;
                         btn.onclick = () => openBookingModal(dateKey, h);
                     } else if (booking.status === 'blocked') {
-                        blockedSlot(btn, `${time}<span class="text-sm font-semibold">Blocked</span>`, booking);
+                        const n = blockLength(dateKey, h);
+                        const whole = n === HOURS.filter(x => !isGone(dateKey, x)).length;
+                        const span = whole ? 'All day' : `${pad(h)}:00–${pad(h + n)}:00`;
+                        blockedSlot(btn, `<div class="font-semibold text-sm">${span}</div><span class="text-sm font-semibold">${esc(booking.name)}</span>`, booking);
                     } else {
                         const pending = booking.status === 'pending';
                         btn.className += personClass(booking);
@@ -508,7 +513,33 @@ const isConfigured = true;
             const known = !!name && phone.replace(/\D/g, '').length >= 9;
             document.getElementById('booking-as-name').textContent = `${name} · ${phone}`;
             showFields(!known);
-            document.getElementById('btn-block-day').classList.toggle('hidden', !isAdminUnlocked);
+            const length = document.getElementById('req-hours');
+            if (isAdminUnlocked) length.insertAdjacentHTML('afterbegin', '<option value="day">All day (block this date)</option>');
+            length.value = '1';
+            const button = document.getElementById('btn-submit-booking');
+            const normal = button.dataset.label || (button.dataset.label = button.textContent);
+            button.textContent = normal;
+            ['req-name', 'req-contact'].forEach(id => document.getElementById(id).required = true);
+            const nameInput = document.getElementById('req-name');
+            const nameLabel = nameInput.closest('div').querySelector('label');
+            const labelHtml = nameLabel.dataset.html || (nameLabel.dataset.html = nameLabel.innerHTML);
+            nameLabel.innerHTML = labelHtml;
+            const ownName = nameInput.value;
+            length.onchange = () => {
+                const day = length.value === 'day';
+                nameInput.required = true;
+                document.getElementById('req-contact').required = !day;
+                nameInput.value = day ? '' : ownName;
+                if (day) {
+                    nameLabel.textContent = 'Name shown on the blocked day';
+                    showFields(true);
+                    document.getElementById('req-contact').closest('div').classList.add('hidden');
+                } else {
+                    nameLabel.innerHTML = labelHtml;
+                    showFields(!known);
+                }
+                button.textContent = day ? 'Block whole day' : normal;
+            };
             document.getElementById('booking-modal').classList.remove('hidden');
         };
 
@@ -519,6 +550,8 @@ const isConfigured = true;
 
         window.submitBooking = async function(e) {
             e.preventDefault();
+            if (document.getElementById('req-hours').value === 'day') { await blockDay(); return; }
+
             const submitBtn = document.getElementById('btn-submit-booking');
             submitBtn.disabled = true;
             submitBtn.textContent = 'Submitting…';
@@ -721,7 +754,8 @@ const isConfigured = true;
             const taken = HOURS.filter(x => bookingsMap[formatSlotKey(date, x)] && !hasStarted(date, x)).length;
             if (!confirm(`Block the whole day, ${date}?${taken ? ` ${taken} booked hour(s) stay as they are.` : ''}`)) return;
             const createdAt = new Date().toISOString();
-            const items = free.map(x => ({ slotKey: formatSlotKey(date, x), date, hour: x, name: 'Blocked', contact: '', status: 'pending', createdAt }));
+            const name = document.getElementById('req-name').value.trim() || 'Blocked';
+            const items = free.map(x => ({ slotKey: formatSlotKey(date, x), date, hour: x, name, contact: '', status: 'pending', createdAt }));
             try {
                 if (db) {
                     // created as pending because the database rules require it, then switched to blocked
@@ -741,6 +775,13 @@ const isConfigured = true;
                 showToast(e.message, 'rose');
             }
         };
+        // Consecutive blocked hours are drawn as one slot
+        const sameBlock = (dateKey, a, b) => {
+            const x = bookingsMap[formatSlotKey(dateKey, a)], y = bookingsMap[formatSlotKey(dateKey, b)];
+            return x?.status === 'blocked' && y?.status === 'blocked' && x.createdAt === y.createdAt;
+        };
+        const continuesBlock = (dateKey, h) => sameBlock(dateKey, h - 1, h) && !isGone(dateKey, h - 1);
+        const blockLength = (dateKey, h) => { let n = 1; while (sameBlock(dateKey, h, h + n)) n++; return n; };
         function blockedSlot(btn, label, booking) {
             closeSlot(btn, label);
             if (!isAdminUnlocked) return;
