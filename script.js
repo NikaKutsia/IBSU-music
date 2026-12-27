@@ -407,7 +407,7 @@ const isConfigured = true;
 
         // Mobile Day-Picker & Slot View
         // Phone view: every day in one list, with a day bar that follows the scroll
-        const stickyOffset = () => 64 + document.getElementById('mobile-day-bar').offsetHeight;
+        const stickyOffset = () => document.querySelector("header").offsetHeight + document.getElementById('mobile-day-bar').offsetHeight;
 
         function setActiveDay(key) {
             const strip = document.getElementById('mobile-day-strip');

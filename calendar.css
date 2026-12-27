@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap');
 /* Calendar-app look: flat, square-ish, thin lines. Colors come from the existing palette. */
 .rounded-2xl, .rounded-xl { border-radius: 8px; }
 .rounded-lg { border-radius: 5px; }
@@ -38,3 +39,30 @@ header > div > :last-child { position: absolute; right: 16px; top: 50%; transfor
 /* menu button ends where the calendar ends (same side padding as the page) */
 @media (min-width: 640px) { header > div.flex > :last-child { right: 24px; } }
 @media (min-width: 1024px) { header > div.flex > :last-child { right: 32px; } }
+
+/* ---- music room character ---- */
+header { background: #1456a6 !important; border: 0; }
+header::after { content: ""; display: block; height: 14px; /* piano keys */
+  background:
+    repeating-linear-gradient(90deg, transparent 0 14px, #111 14px 24px, transparent 24px 38px, #111 38px 48px, transparent 48px 76px, #111 76px 86px, transparent 86px 100px, #111 100px 110px, transparent 110px 124px, #111 124px 134px, transparent 134px 152px) top / 100% 9px no-repeat,
+    repeating-linear-gradient(90deg, #f4f4f0 0 18px, #8b8f98 18px 19px); }
+header h1 { font-family: Fredoka, Inter, sans-serif; font-size: 1.35rem; color: #fff; }
+header p, header p span { color: #d6e6f8; }
+header #menu-btn { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .35); color: #fff; }
+header img[alt="IBSU"] { border-radius: 50%; background: #fff; padding: 2px; }
+#mobile-day-bar { top: 78px; }
+
+#grid-body tr td[colspan]:only-child span, #mobile-slots-container h2 { display: inline-block; background: #1456a6; color: #fff; padding: 4px 12px; border-radius: 99px; font-family: Fredoka, Inter, sans-serif; font-size: 13px; }
+#mobile-slots-container h2 { margin-top: 18px; }
+#mobile-slots-container h3 { font-family: Fredoka, Inter, sans-serif; font-size: 1.2rem; }
+#grid-body button.open-slot::after, #grid-body button.open-slot:hover::after { content: "♪"; font-size: 20px; color: #5b9fe6; }
+#grid-body button.open-slot:hover::after { content: "♫"; color: #fff; }
+#mobile-slots-container button.open-slot span::before { content: "♪ "; font-size: 17px; }
+#grid-body button.person, #mobile-slots-container button.person { border-radius: 10px; border-left: 0; border-bottom: 3px solid rgb(0 0 0 / .28); font-family: Fredoka, Inter, sans-serif; }
+#grid-body button.person { text-align: center; }
+#mobile-day-strip button.bg-emerald-500 { background: #1456a6; color: #fff; border-radius: 12px; border-bottom-color: transparent; }
+
+/* cheerful (not neon) booking colors */
+.person.h0{background:#e0524f} .person.h28{background:#e8772e} .person.h50{background:#c98a0c} .person.h85{background:#6a9f2f}
+.person.h140{background:#2f9e56} .person.h172{background:#0f9488} .person.h195{background:#a06a4d} .person.h215{background:#607d8b}
+.person.h240{background:#8a8a22} .person.h270{background:#8a5cc7} .person.h300{background:#b04f9e} .person.h330{background:#dc4c80}
