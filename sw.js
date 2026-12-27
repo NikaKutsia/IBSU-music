@@ -1,4 +1,33 @@
-self.addEventListener('install', () => self.skipWaiting());
+const CACHE = 'ibsu-v1';
+const FIREBASE = 'https://www.gstatic.com/firebasejs/11.6.1/';
+const FILES = ['./', './index.html', './script.js', './styles.css', './tw.css', './rules.html', './manifest.json',
+  './logo-small.png', './ibsu-logo.png', './sun.png', './moon.png', './bell.png', './bell-on.png', './book.png', './mine.png',
+  FIREBASE + 'firebase-app.js', FIREBASE + 'firebase-auth.js', FIREBASE + 'firebase-firestore.js'];
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(FILES.map((f) => c.add(f)))));
+});
+self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  const own = url.origin === self.location.origin;
+  // Firebase code and fonts never change at the same address
+  const fixed = url.href.startsWith(FIREBASE) || url.hostname.startsWith('fonts.');
+  if (e.request.method !== 'GET' || (!own && !fixed)) return;
+  const key = own ? url.origin + url.pathname : e.request;
+  const fresh = () => fetch(e.request).then((res) => {
+    if (res.ok || res.type === 'opaque') {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(key, copy));
+    }
+    return res;
+  });
+  e.respondWith(fixed
+    ? caches.match(key).then((hit) => hit || fresh())
+    : fresh().catch(() => caches.match(key).then((hit) => hit || Response.error())));
+});
 
 self.addEventListener('push', (e) => {
   const data = e.data ? e.data.json() : {};

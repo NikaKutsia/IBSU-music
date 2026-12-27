@@ -109,16 +109,27 @@ const isConfigured = true;
         }
 
         // Initialize Firebase & Auth
+        function setStatus(state) {
+            const offline = state === 'offline';
+            const color = { connecting: 'amber', online: 'emerald', offline: 'rose' }[state];
+            document.getElementById('sync-dot').className = `w-2 h-2 rounded-full bg-${color}-400 inline-block`;
+            document.getElementById('sync-status').textContent = state[0].toUpperCase() + state.slice(1);
+            document.documentElement.classList.toggle('is-offline', offline);
+        }
+        window.addEventListener('offline', () => setStatus('offline'));
+        window.addEventListener('online', () => {
+            if (!bookingsCollectionRef) return location.reload();
+            setStatus('connecting'); // the next server answer switches it to Online
+        });
+
         async function initFirebase() {
-            const syncDot = document.getElementById('sync-dot');
-            const syncStatus = document.getElementById('sync-status');
             if (!isConfigured) bookingsMap = JSON.parse(load('ibsu_demo') || '{}');
             else try { bookingsMap = JSON.parse(load('ibsu_cache') || '{}'); } catch (e) {}
             renderAll();
 
             try {
                 if (!isConfigured) {
-                    syncStatus.textContent = 'Demo mode: saved on this device only';
+                    setStatus(navigator.onLine ? 'online' : 'offline');
                     renderAll();
                     return;
                 }
@@ -134,9 +145,9 @@ const isConfigured = true;
 
                 // Subscribe to real-time updates
                 onSnapshot(bookingsCollectionRef, { includeMetadataChanges: true }, (snapshot) => {
-                    if (!snapshot.metadata.fromCache) {
-                        syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
-                        syncStatus.textContent = 'Live Studio Sync';
+                    if (snapshot.metadata.fromCache) setStatus(navigator.onLine ? 'connecting' : 'offline');
+                    else {
+                        setStatus('online');
                     }
                     if (snapshot.metadata.fromCache && snapshot.empty) return; // keep the saved copy
                     const newMap = {};
@@ -166,14 +177,12 @@ const isConfigured = true;
                     initialSnapshotLoaded = true;
                 }, (error) => {
                     console.error("Firestore subscription error:", error);
-                    syncDot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
-                    syncStatus.textContent = 'Error: ' + error.code;
+                    setStatus('offline');
                 });
 
             } catch (err) {
                 console.error(err);
-                syncDot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
-                syncStatus.textContent = 'Error: ' + (err.code || err.message);
+                setStatus('offline');
             }
         }
 
@@ -540,6 +549,7 @@ const isConfigured = true;
 
         window.submitBooking = async function(e) {
             e.preventDefault();
+            if (!navigator.onLine) return showToast('You’re offline. Connect to book.', 'rose');
             if (document.getElementById('req-hours').value === 'day') { await blockDay(); return; }
 
             const submitBtn = document.getElementById('btn-submit-booking');
@@ -804,6 +814,7 @@ const isConfigured = true;
         function isMine(b) { return myRequests()[b.slotKey] === b.createdAt; }
 
         window.cancelMyRequest = async function(booking) {
+            if (!navigator.onLine) return showToast('You’re offline. Connect to cancel.', 'rose');
             if (!confirm(`Cancel your booking, ${rangeOf(booking)}?`)) return;
             try {
                 const first = groupOf(booking)[0];
