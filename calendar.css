@@ -31,3 +31,7 @@ main .uppercase { text-transform: none; letter-spacing: 0; }
 #sync-dot.bg-amber-400 { background: #fbbf24; }
 #sync-dot.bg-emerald-400 { background: #34d399; }
 #sync-dot.bg-rose-400 { background: #fb7185; }
+/* logo and name in the middle, menu on the right */
+header > div.flex { position: relative; justify-content: center; }
+header > div > :first-child { min-width: 0; max-width: calc(100% - 104px); }
+header > div > :last-child { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
