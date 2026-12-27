@@ -300,16 +300,6 @@ const isConfigured = true;
         // Render Everything
         function renderAll() {
             let dates = getRollingDates();
-            const first = dates[0];
-            const last = dates[dates.length - 1];
-            const rangeLabel = document.getElementById('current-range-label');
-            if (rangeLabel) {
-                const sameYear = first.getFullYear() === last.getFullYear();
-                const startStr = `${MONTH_SHORT[first.getMonth()]} ${first.getDate()}${sameYear ? '' : ' ' + first.getFullYear()}`;
-                const endStr = `${MONTH_SHORT[last.getMonth()]} ${last.getDate()}, ${last.getFullYear()}`;
-                rangeLabel.textContent = `${startStr} – ${endStr}`;
-            }
-
             dates = dates.filter(d => HOURS.some(x => !isGone(formatDateObjKey(d), x)));
             const dateKeys = dates.map(formatDateObjKey);
             if (!selectedMobileDateKey || !dateKeys.includes(selectedMobileDateKey)) {
@@ -341,7 +331,6 @@ const isConfigured = true;
             }
 
             tbody.innerHTML = '';
-            const todayKey = getTodayKey();
 
             dates.forEach((dateObj) => {
                 const dateKey = formatDateObjKey(dateObj);
@@ -926,7 +915,6 @@ const isConfigured = true;
         function updatePendingBadges() {
             const all = Object.values(bookingsMap);
             const pendingCount = all.filter(b => b.status === 'pending' && isFirst(b) && groupOf(b).some(notOver)).length;
-            const approvedCount = all.filter(b => b.status === 'approved').length;
 
             const badge = document.getElementById('pending-badge');
             badge.textContent = pendingCount;
@@ -935,11 +923,6 @@ const isConfigured = true;
             } else {
                 badge.classList.add('hidden');
             }
-
-            const tabP = document.getElementById('count-pending-tab');
-            const tabA = document.getElementById('count-approved-tab');
-            if (tabP) tabP.textContent = pendingCount;
-            if (tabA) tabA.textContent = approvedCount;
         }
 
         function renderAdminList() {
