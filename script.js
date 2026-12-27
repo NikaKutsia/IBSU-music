@@ -193,13 +193,33 @@ const isConfigured = true;
             document.getElementById('notify-icon').src = alertsOn() ? './bell-on.png' : './bell.png';
         }
 
-        // Registers this admin phone with the Worker so alerts arrive with the site closed
-        async function registerPush() {
+        async function subscribePush() {
             const reg = await swReady;
             await navigator.serviceWorker.ready;
             const key = await (await fetch(PUSH_URL + '/key')).json();
             const applicationServerKey = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-            const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+        }
+        const canPush = () => !!PUSH_URL && 'Notification' in window && 'PushManager' in window;
+        // Stores this phone's push address on the request so the answer can reach it
+        async function followRequest(booking) {
+            const sub = await subscribePush();
+            await changeGroup(booking, { push: sub.toJSON() });
+            save('ibsu_follow', '1');
+        }
+        function tellBooker(booking, type) {
+            if (!PUSH_URL || !booking?.push || isMine(booking)) return;
+            const d = new Date(`${booking.date}T00:00:00`);
+            const when = `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${rangeOf(booking)}`;
+            return { push: booking.push, type, when };
+        }
+        function sendAnswer(msg) {
+            if (!msg) return;
+            fetch(PUSH_URL + '/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: ADMIN_PIN, ...msg }) }).catch(console.warn);
+        }
+        // Registers this admin phone with the Worker so alerts arrive with the site closed
+        async function registerPush() {
+            const sub = await subscribePush();
             const res = await fetch(PUSH_URL + '/subscribe', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -346,6 +366,8 @@ const isConfigured = true;
                         btn.className += 'open-slot';
                         btn.innerHTML = `<span>Open</span>`;
                         btn.onclick = () => openBookingModal(dateKey, h);
+                    } else if (booking.status === 'blocked') {
+                        blockedSlot(btn, '<span>Blocked</span>', booking);
                     } else if (booking.status === 'pending') {
                         btn.className += personClass(booking);
                         btn.innerHTML = `<span class="truncate max-w-full">${esc(booking.name)}</span><span class="text-[9px] opacity-80">Pending Approval</span>`;
@@ -432,6 +454,8 @@ const isConfigured = true;
                         btn.className += 'open-slot';
                         btn.innerHTML = `${time}<span class="text-sm font-semibold">Open</span>`;
                         btn.onclick = () => openBookingModal(dateKey, h);
+                    } else if (booking.status === 'blocked') {
+                        blockedSlot(btn, `${time}<span class="text-sm font-semibold">Blocked</span>`, booking);
                     } else {
                         const pending = booking.status === 'pending';
                         btn.className += personClass(booking);
@@ -484,6 +508,7 @@ const isConfigured = true;
             const known = !!name && phone.replace(/\D/g, '').length >= 9;
             document.getElementById('booking-as-name').textContent = `${name} · ${phone}`;
             showFields(!known);
+            document.getElementById('btn-block-day').classList.toggle('hidden', !isAdminUnlocked);
             document.getElementById('booking-modal').classList.remove('hidden');
         };
 
@@ -541,7 +566,7 @@ const isConfigured = true;
                     throw new Error('Not connected. Reload and try again.');
                 }
                 closeBookingModal();
-                showSent();
+                showSent(items[0]);
             } catch (err) {
                 console.error("Failed to save booking:", err);
                 showToast(err.message || 'Request failed.', 'rose');
@@ -657,15 +682,30 @@ const isConfigured = true;
                 list.appendChild(row);
             });
         }
-        function showSent() {
+        function showSent(booking) {
             const box = document.createElement('div');
             box.className = 'fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/75';
             box.innerHTML = `<div class="bg-studio-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-6 space-y-3 text-center">
                 <h3 class="text-lg font-bold text-zinc-50">Request sent!</h3>
                 <p class="text-sm text-zinc-400">It’s waiting for an admin to approve it.</p>
+                <button data-notify class="hidden w-full py-2.5 rounded-xl text-sm font-semibold border border-zinc-700 text-zinc-50 cursor-pointer">Notify me when it’s answered</button>
+                <p data-hint class="hidden text-xs text-zinc-500">For notifications, open this site in Chrome, or on iPhone add it to your Home Screen.</p>
                 <button data-mine class="w-full py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-white cursor-pointer">View my bookings</button>
                 <button data-ok class="w-full py-2.5 rounded-xl text-sm font-semibold bg-studio-800 text-zinc-50 cursor-pointer">OK</button>
             </div>`;
+            const ask = box.querySelector('[data-notify]');
+            const fail = (e) => showToast('Notifications failed: ' + e.message, 'rose');
+            if (!canPush()) box.querySelector('[data-hint]').classList.remove('hidden');
+            else if (load('ibsu_follow') === '1' && Notification.permission === 'granted') followRequest(booking).catch(fail);
+            else ask.classList.remove('hidden');
+            ask.onclick = async () => {
+                try {
+                    if (await Notification.requestPermission() !== 'granted') throw new Error('blocked in browser settings');
+                    await followRequest(booking);
+                    ask.textContent = 'We’ll notify you ✓';
+                    ask.disabled = true;
+                } catch (e) { fail(e); }
+            };
             box.querySelector('[data-ok]').onclick = () => box.remove();
             box.querySelector('[data-mine]').onclick = () => { box.remove(); openMine(); };
             document.body.appendChild(box);
@@ -674,6 +714,42 @@ const isConfigured = true;
         function showFields(show) {
             ['req-name', 'req-contact'].forEach(id => document.getElementById(id).closest('div').classList.toggle('hidden', !show));
             document.getElementById('booking-as').classList.toggle('hidden', show);
+        }
+        window.blockDay = async function() {
+            const date = document.getElementById('booking-date').value;
+            const free = HOURS.filter(x => !bookingsMap[formatSlotKey(date, x)] && !hasStarted(date, x));
+            const taken = HOURS.filter(x => bookingsMap[formatSlotKey(date, x)] && !hasStarted(date, x)).length;
+            if (!confirm(`Block the whole day, ${date}?${taken ? ` ${taken} booked hour(s) stay as they are.` : ''}`)) return;
+            const createdAt = new Date().toISOString();
+            const items = free.map(x => ({ slotKey: formatSlotKey(date, x), date, hour: x, name: 'Blocked', contact: '', status: 'pending', createdAt }));
+            try {
+                if (db) {
+                    // created as pending because the database rules require it, then switched to blocked
+                    await runTransaction(db, async (tx) => {
+                        for (const x of items) if ((await tx.get(slotRef(x.slotKey))).exists()) throw new Error('A slot was just taken. Try again.');
+                        items.forEach(x => tx.set(slotRef(x.slotKey), x));
+                    });
+                    await runTransaction(db, async (tx) => items.forEach(x => tx.update(slotRef(x.slotKey), { status: 'blocked' })));
+                } else {
+                    items.forEach(x => { bookingsMap[x.slotKey] = { ...x, status: 'blocked' }; });
+                    save('ibsu_demo', JSON.stringify(bookingsMap));
+                    renderAll();
+                }
+                closeBookingModal();
+                showToast('Day blocked.', 'emerald');
+            } catch (e) {
+                showToast(e.message, 'rose');
+            }
+        };
+        function blockedSlot(btn, label, booking) {
+            closeSlot(btn, label);
+            if (!isAdminUnlocked) return;
+            btn.disabled = false;
+            btn.classList.replace('cursor-default', 'cursor-pointer');
+            btn.onclick = async () => {
+                if (!confirm('Unblock these hours?')) return;
+                try { await changeGroup(booking, null); } catch (e) { showToast(e.message, 'rose'); }
+            };
         }
         window.openMine = function() {
             const box = document.createElement('div');
@@ -830,7 +906,9 @@ const isConfigured = true;
 
         window.approveBooking = async function(slotKey) {
             try {
+                const msg = tellBooker(bookingsMap[slotKey], 'approved');
                 await changeGroup(bookingsMap[slotKey], { status: 'approved' });
+                sendAnswer(msg);
                 showToast('Booking approved & locked!', 'emerald');
             } catch (e) {
                 showToast(e.message, 'rose');
@@ -840,7 +918,9 @@ const isConfigured = true;
         window.rejectOrCancelBooking = async function(slotKey) {
             if (!confirm('Remove this booking and reopen the time?')) return;
             try {
+                const msg = tellBooker(bookingsMap[slotKey], bookingsMap[slotKey]?.status === 'approved' ? 'cancelled' : 'rejected');
                 await changeGroup(bookingsMap[slotKey], null);
+                sendAnswer(msg);
                 showToast('Time reopened for members.', 'amber');
             } catch (e) {
                 showToast(e.message, 'rose');

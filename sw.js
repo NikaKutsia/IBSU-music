@@ -1,8 +1,9 @@
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('push', (e) => {
-  e.waitUntil(self.registration.showNotification('IBSU Music Club', {
-    body: 'Booking update. Open the admin panel.',
+  const data = e.data ? e.data.json() : {};
+  e.waitUntil(self.registration.showNotification(data.title || 'IBSU Music Club', {
+    body: data.body || 'Booking update. Open the admin panel.',
     icon: './ibsu-logo.png'
   }));
 });
