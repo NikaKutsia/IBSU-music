@@ -1,6 +1,6 @@
-const CACHE = 'ibsu-v2';
+const CACHE = 'ibsu-v5';
 const FIREBASE = 'https://www.gstatic.com/firebasejs/11.6.1/';
-const FILES = ['./', './index.html', './script.js', './i18n.js', './styles.css', './tw.css', './rules.html', './manifest.json',
+const FILES = ['./', './index.html', './script.js', './i18n.js', './lang.png', './styles.css', './tw.css', './rules.html', './manifest.json',
   './logo-small.png', './ibsu-logo.png', './sun.png', './moon.png', './bell.png', './bell-on.png', './book.png', './mine.png',
   FIREBASE + 'firebase-app.js', FIREBASE + 'firebase-auth.js', FIREBASE + 'firebase-firestore.js'];
 
@@ -32,7 +32,7 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   const data = e.data ? e.data.json() : {};
   e.waitUntil(self.registration.showNotification(data.title || 'IBSU Music Club', {
-    body: data.body || 'Booking update. Open the admin panel.',
+    body: data.body || 'Bookings changed. Open the admin panel.',
     icon: './ibsu-logo.png'
   }));
 });

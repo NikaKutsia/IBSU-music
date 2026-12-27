@@ -13,6 +13,12 @@
     document.documentElement.lang = 'ka';
 
     const T = {
+        'Book again': 'ხელახლა დაჯავშნა', 'Add to calendar': 'კალენდარში დამატება', 'No-show': 'არ გამოცხადდა', 'Save': 'შენახვა',
+        'Next week isn’t open yet.': 'შემდეგი კვირა ჯერ არ არის გახსნილი.', 'Announcement (empty = none)': 'განცხადება (ცარიელი = არაფერი)',
+        'Announcement saved.': 'განცხადება შენახულია.', 'Announcement removed.': 'განცხადება წაიშალა.',
+        'Bookings': 'ჯავშნები', 'History': 'ისტორია', 'Book': 'დაჯავშნა', 'Cancel booking': 'ჯავშნის გაუქმება', 'Booked!': 'დაჯავშნილია!',
+        'Your time is reserved.': 'დრო თქვენთვის შენახულია.', 'Notify me if it’s cancelled': 'შემატყობინეთ, თუ გაუქმდება',
+        'That time is already booked.': 'ეს დრო უკვე დაკავებულია.', 'No active bookings.': 'აქტიური ჯავშნები არ არის.', 'No bookings yet.': 'ჯავშნები ჯერ არ არის.',
         'Connecting': 'უკავშირდება', 'Online': 'ონლაინ', 'Offline': 'ოფლაინ', 'Mine': 'ჩემი', 'My bookings': 'ჩემი ჯავშნები',
         'Rules and contacts': 'წესები და კონტაქტი', 'Dark / light': 'მუქი / ნათელი', 'Alerts': 'შეტყობინებები', 'Admin': 'ადმინი',
         'Date': 'თარიღი', 'Request': 'მოთხოვნა', 'Booking as': 'ჯავშნის ავტორი', 'Not you? Change': 'თქვენ არ ხართ? შეცვლა',

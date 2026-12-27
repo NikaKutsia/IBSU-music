@@ -151,6 +151,7 @@ const isConfigured = true;
                     }
                     if (snapshot.metadata.fromCache && snapshot.empty) return; // keep the saved copy
                     const newMap = {};
+                    let note = '';
                     let addedPending = [];
 
                     snapshot.docChanges().forEach((change) => {
@@ -162,12 +163,15 @@ const isConfigured = true;
 
                     snapshot.forEach((docSnap) => {
                         const data = docSnap.data();
+                        if (docSnap.id === 'announcement') { note = data.text || ''; return; }
                         // requests left over from the old approval system count as bookings
                         if (data.status === 'pending' && !hasStarted(data.date, data.hour)) data.status = 'approved';
                         newMap[docSnap.id] = { id: docSnap.id, ...data };
                     });
 
                     bookingsMap = newMap;
+                    showAnnouncement(note);
+                    if (!snapshot.metadata.fromCache) save('ibsu_announce', note);
                     if (!snapshot.metadata.fromCache) save('ibsu_cache', JSON.stringify(newMap));
                     renderAll();
 
@@ -215,11 +219,12 @@ const isConfigured = true;
             return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
         }
         const canPush = () => !!PUSH_URL && 'Notification' in window && 'PushManager' in window;
-        // Stores this phone's push address on the request so the answer can reach it
-        async function followRequest(booking) {
-            const sub = await subscribePush();
-            await changeGroup(booking, { push: sub.toJSON() });
-            save('ibsu_follow', '1');
+        let pushReady = null;
+        // Stores this phone's push address on the booking, so a cancellation can reach it
+        async function attachPush(items) {
+            const sub = await pushReady;
+            if (!sub || !db) return;
+            await Promise.all(items.map(x => updateDoc(slotRef(x.slotKey), { push: sub.toJSON() }))).catch(console.warn);
         }
         function tellBooker(booking, type) {
             if (!PUSH_URL || !booking?.push || isMine(booking)) return;
@@ -563,6 +568,9 @@ const isConfigured = true;
                        const date = document.getElementById('booking-date').value;
             const hour = Number(document.getElementById('booking-hour').value);
             const name = document.getElementById('req-name').value.trim();
+            pushReady = canPush() && Notification.permission !== 'denied'
+                ? Notification.requestPermission().then(p => p === 'granted' ? subscribePush() : null).catch(() => null)
+                : null;
             const digits = document.getElementById('req-contact').value.replace(/\D/g, '');
             const contact = digits ? `+995 ${digits}` : '';
                         saveMemberProfile(name, contact);
@@ -604,7 +612,8 @@ const isConfigured = true;
                     throw new Error('Not connected. Reload and try again.');
                 }
                 closeBookingModal();
-                showSent(items[0]);
+                showSent();
+                attachPush(items);
             } catch (err) {
                 console.error("Failed to save booking:", err);
                 showToast(err.message || 'Request failed.', 'rose');
@@ -716,35 +725,25 @@ const isConfigured = true;
                 const d = new Date(`${b.date}T00:00:00`);
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-studio-950 border border-zinc-800';
-                row.innerHTML = `<div><div class="text-sm font-bold text-zinc-50">${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${WEEKDAYS[d.getDay()]}</div><div class="text-xs text-zinc-400">${rangeOf(b)} · Booked</div></div><button class="px-3 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white cursor-pointer">Cancel</button>`;
-                row.querySelector('button').onclick = () => cancelMyRequest(b);
+                row.innerHTML = `<div><div class="text-sm font-bold text-zinc-50">${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${WEEKDAYS[d.getDay()]}</div><div class="text-xs text-zinc-400">${rangeOf(b)} · Booked</div></div><div class="flex flex-col gap-1.5 shrink-0">
+                    <button data-again class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-white cursor-pointer">Book again</button>
+                    <button data-cal class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 text-zinc-50 cursor-pointer">Add to calendar</button>
+                    <button data-cancel class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white cursor-pointer">Cancel</button></div>`;
+                row.querySelector('[data-cancel]').onclick = () => cancelMyRequest(b);
+                row.querySelector('[data-again]').onclick = () => bookAgain(b);
+                row.querySelector('[data-cal]').onclick = () => addToCalendar(b);
                 list.appendChild(row);
             });
         }
-        function showSent(booking) {
+        function showSent() {
             const box = document.createElement('div');
             box.className = 'fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/75';
             box.innerHTML = `<div class="bg-studio-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-6 space-y-3 text-center">
                 <h3 class="text-lg font-bold text-zinc-50">Booked!</h3>
                 <p class="text-sm text-zinc-400">Your time is reserved.</p>
-                <button data-notify class="hidden w-full py-2.5 rounded-xl text-sm font-semibold border border-zinc-700 text-zinc-50 cursor-pointer">Notify me if it’s cancelled</button>
-                <p data-hint class="hidden text-xs text-zinc-500">For notifications, open this site in Chrome, or on iPhone add it to your Home Screen.</p>
                 <button data-mine class="w-full py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-white cursor-pointer">View my bookings</button>
                 <button data-ok class="w-full py-2.5 rounded-xl text-sm font-semibold bg-studio-800 text-zinc-50 cursor-pointer">OK</button>
             </div>`;
-            const ask = box.querySelector('[data-notify]');
-            const fail = (e) => showToast('Notifications failed: ' + e.message, 'rose');
-            if (!canPush()) box.querySelector('[data-hint]').classList.remove('hidden');
-            else if (load('ibsu_follow') === '1' && Notification.permission === 'granted') followRequest(booking).catch(fail);
-            else ask.classList.remove('hidden');
-            ask.onclick = async () => {
-                try {
-                    if (await Notification.requestPermission() !== 'granted') throw new Error('blocked in browser settings');
-                    await followRequest(booking);
-                    ask.textContent = 'We’ll notify you ✓';
-                    ask.disabled = true;
-                } catch (e) { fail(e); }
-            };
             box.querySelector('[data-ok]').onclick = () => box.remove();
             box.querySelector('[data-mine]').onclick = () => { box.remove(); openMine(); };
             document.body.appendChild(box);
@@ -820,6 +819,53 @@ const isConfigured = true;
                 };
             });
         }
+        // Same weekday and time, one week later
+        function bookAgain(b) {
+            const next = new Date(`${b.date}T00:00:00`);
+            next.setDate(next.getDate() + 7);
+            const key = formatDateObjKey(next), count = groupOf(b).length;
+            if (!getRollingDates().some(d => formatDateObjKey(d) === key)) return showToast('Next week isn’t open yet.', 'amber');
+            if (Array.from({ length: count }, (_, i) => bookingsMap[formatSlotKey(key, b.hour + i)]).some(Boolean)) return showToast('That time is already booked.', 'rose');
+            document.getElementById('mine-modal').remove();
+            openBookingModal(key, b.hour);
+            document.getElementById('req-hours').value = String(count);
+            drawLengths();
+        }
+        function addToCalendar(b) {
+            const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
+            const start = Date.parse(`${b.date}T${pad(b.hour)}:00:00+04:00`);
+            const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IBSU Music Club//EN', 'BEGIN:VEVENT',
+                `UID:${b.slotKey}-${start}@ibsu-music`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(start)}`,
+                `DTEND:${stamp(start + groupOf(b).length * 3600000)}`, 'SUMMARY:Music room booking',
+                'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:Music room in 1 hour', 'END:VALARM',
+                'END:VEVENT', 'END:VCALENDAR'];
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+            link.download = 'music-room.ics';
+            link.click();
+        }
+        // ---- announcement line above the calendar ----
+        function showAnnouncement(text) {
+            const line = document.getElementById('announce');
+            line.textContent = text;
+            line.classList.toggle('hidden', !text);
+            const input = document.getElementById('announce-input');
+            if (document.activeElement !== input) input.value = text;
+        }
+        window.saveAnnouncement = async function() {
+            const text = document.getElementById('announce-input').value.trim().slice(0, 140);
+            try {
+                if (db) {
+                    // kept beside the bookings so the database rules don't need to change
+                    await runTransaction(db, async (tx) => text ? tx.set(slotRef('announcement'), { status: 'blocked', text }) : tx.delete(slotRef('announcement')));
+                } else { save('ibsu_announce', text); showAnnouncement(text); }
+                showToast(text ? 'Announcement saved.' : 'Announcement removed.', 'emerald');
+            } catch (e) { showToast(e.message, 'rose'); }
+        };
+        window.toggleNoShow = async function(key) {
+            const b = bookingsMap[key];
+            try { await changeGroup(b, { noShow: !b.noShow }); renderAdminList(); } catch (e) { showToast(e.message, 'rose'); }
+        };
         window.openMine = function() {
             const box = document.createElement('div');
             box.id = 'mine-modal';
@@ -949,12 +995,13 @@ const isConfigured = true;
                 p.latest = !p.latest || b.createdAt > p.latest.createdAt ? b : p.latest;
                 people.set(id, p);
             });
-            const open = new Set([...list.querySelectorAll('details[open]')].map(x => x.dataset.id));
+            const open = new Set([...list.querySelectorAll('[data-open]')].map(x => x.dataset.id));
             const sorted = [...people].sort((a, b) => a[1].latest.name.localeCompare(b[1].latest.name));
-            list.innerHTML = sorted.length ? sorted.map(([id, p]) => `<details data-id="${id}" class="${card}" ${open.has(id) ? 'open' : ''}>
-                <summary class="flex justify-between gap-3 cursor-pointer text-sm font-bold text-zinc-50"><span class="min-w-0 truncate">${esc(p.latest.name)}</span><span class="shrink-0 text-emerald-400">${p.items.length}</span></summary>
-                <div class="pt-3 space-y-1 text-xs text-zinc-300"><div class="text-zinc-500">${esc(p.latest.contact)}</div>${p.items.slice().reverse().map(b => `<div>${when(b)}</div>`).join('')}</div>
-            </details>`).join('') : empty('No bookings yet.');
+            list.innerHTML = sorted.length ? sorted.map(([id, p]) => `<div data-id="${id}" class="${card}" ${open.has(id) ? 'data-open' : ''}>
+                <div class="flex justify-between gap-3 text-sm font-bold text-zinc-50"><span class="min-w-0 truncate">${esc(p.latest.name)}</span><span class="shrink-0 text-emerald-400">${p.items.some(x => x.noShow) ? `<span class="text-rose-400 mr-2">⚠ ${p.items.filter(x => x.noShow).length}</span>` : ''}${p.items.length}</span></div>
+                <button type="button" aria-label="Show bookings" onclick="const c = this.parentElement; c.toggleAttribute('data-open'); this.nextElementSibling.classList.toggle('hidden'); this.textContent = c.hasAttribute('data-open') ? '▴' : '▾'" class="mt-1 px-2 -ml-2 text-lg leading-6 text-zinc-400 cursor-pointer">${open.has(id) ? '▴' : '▾'}</button>
+                <div class="pt-2 space-y-1 text-xs text-zinc-300 ${open.has(id) ? '' : 'hidden'}"><div class="text-zinc-500">${esc(p.latest.contact)}</div>${p.items.slice().reverse().map(b => `<div class="flex justify-between items-center gap-2 py-0.5"><span>${when(b)}</span>${hasStarted(b.date, b.hour) ? `<button onclick="toggleNoShow('${b.slotKey}')" class="shrink-0 px-2 py-1 rounded-md border cursor-pointer ${b.noShow ? 'bg-rose-600 text-white border-rose-500' : 'border-zinc-700 text-zinc-400'}">No-show</button>` : ''}</div>`).join('')}</div>
+            </div>`).join('') : empty('No bookings yet.');
         }
 
         window.approveBooking = async function(slotKey) {
@@ -984,6 +1031,7 @@ const isConfigured = true;
         wideScreen.addEventListener('change', () => renderAll());
         updateThemeIcon();
         updateAlertLabel();
+        showAnnouncement(load('ibsu_announce') || '');
         initFirebase();
         setInterval(renderAll, 60000);
         (function onTheHour() {
