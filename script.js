@@ -21,8 +21,8 @@ const isConfigured = true;
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
         // Global State
+        const wideScreen = window.matchMedia('(min-width: 768px)');
         const HOURS = [13, 14, 15, 16, 17, 18, 19, 20, 21]; // 13:00-14:00 ... 21:00-22:00
-        const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
         const WEEKS = 4;
         const isGone = (dateKey, hour) => hasStarted(dateKey, bookingsMap[formatSlotKey(dateKey, hour)] ? hour + 1 : hour);
@@ -35,7 +35,6 @@ const isConfigured = true;
         }
         const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const ADMIN_PIN = '171911';
-        const VISIBLE_DAYS = 30;
 
         function getTodayMidnight() {
             const now = new Date();
@@ -114,6 +113,7 @@ const isConfigured = true;
             const syncDot = document.getElementById('sync-dot');
             const syncStatus = document.getElementById('sync-status');
             if (!isConfigured) bookingsMap = JSON.parse(load('ibsu_demo') || '{}');
+            else try { bookingsMap = JSON.parse(load('ibsu_cache') || '{}'); } catch (e) {}
             renderAll();
 
             try {
@@ -138,6 +138,7 @@ const isConfigured = true;
                         syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
                         syncStatus.textContent = 'Live Studio Sync';
                     }
+                    if (snapshot.metadata.fromCache && snapshot.empty) return; // keep the saved copy
                     const newMap = {};
                     let addedPending = [];
 
@@ -153,6 +154,7 @@ const isConfigured = true;
                     });
 
                     bookingsMap = newMap;
+                    if (!snapshot.metadata.fromCache) save('ibsu_cache', JSON.stringify(newMap));
                     renderAll();
 
                     if (initialSnapshotLoaded && addedPending.length > 0) {
@@ -301,9 +303,9 @@ const isConfigured = true;
             }
 
             if (!isConfigured && Object.keys(bookingsMap).length + (load('ibsu_demo') ? 1 : 0)) save('ibsu_demo', JSON.stringify(bookingsMap));
-            renderDesktopGrid(dates);
+            if (wideScreen.matches) renderDesktopGrid(dates);
             renderMine();
-            renderMobileView(dates);
+            if (!wideScreen.matches) renderMobileView(dates);
             updatePendingBadges();
             if (isAdminUnlocked) renderAdminList();
         }
@@ -329,10 +331,8 @@ const isConfigured = true;
 
             dates.forEach((dateObj) => {
                 const dateKey = formatDateObjKey(dateObj);
-                const dayName = DAY_NAMES[dateObj.getDay()];
                 const monthShort = MONTH_SHORT[dateObj.getMonth()];
                 const d = dateObj.getDate();
-                const isToday = dateKey === todayKey;
 
                 if (dateObj === dates[0] || dateObj.getDay() === 1) {
                     const gap = document.createElement('tr');
@@ -478,17 +478,6 @@ const isConfigured = true;
         }
 
         // Rolling Calendar Navigation
-        window.shiftDays = function(delta) {
-            startDateOffsetDays += delta;
-            renderAll();
-        };
-
-        window.jumpToToday = function() {
-            startDateOffsetDays = 0;
-            selectedMobileDateKey = getTodayKey();
-            renderAll();
-        };
-
         // Booking Modal
                window.openBookingModal = function(dateKey, hour) {
             document.getElementById('booking-date').value = dateKey;
@@ -863,13 +852,6 @@ const isConfigured = true;
             }
         };
 
-        window.lockAdmin = function() {
-            isAdminUnlocked = false;
-            save('ibsu_admin', '0');
-            renderAll();
-            closeAdminModal();
-        };
-
         window.setAdminTab = function(tab) {
             currentAdminTab = tab;
             const tabPending = document.getElementById('tab-pending');
@@ -971,6 +953,7 @@ const isConfigured = true;
         };
 
         // Start App
+        wideScreen.addEventListener('change', () => renderAll());
         updateThemeIcon();
         updateAlertLabel();
         initFirebase();

@@ -6,16 +6,15 @@
     <title>IBSU Music Club</title>
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./ibsu-logo.png">
-    <link rel="icon" href="./ibsu-logo.png">
+    <link rel="icon" href="./logo-small.png">
     <!-- Tailwind CSS -->
     <script>try{if(localStorage.getItem("ibsu_theme")==="light")document.documentElement.className="light"}catch(e){}</script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="./tailwind.config.js?v=21"></script>
     <!-- Google Font: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./styles.css?v=25">
+    <link rel="stylesheet" href="./styles.css?v=26">
+    <link rel="stylesheet" href="./tw.css?v=26">
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
     <!-- Top Navigation Header -->
@@ -23,7 +22,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 w-full">
             <!-- Brand -->
             <div class="flex items-center gap-3 min-w-0">
-                <img src="./ibsu-logo.png" alt="IBSU" class="w-10 h-10 shrink-0 object-contain" onerror="this.replaceWith('IBSU')">
+                <img src="./logo-small.png" alt="IBSU" class="w-10 h-10 shrink-0 object-contain" onerror="this.replaceWith('IBSU')">
                 <div class="truncate">
                     <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-50 leading-tight truncate">IBSU Music Club</h1>
                     <p class="text-[11px] sm:text-xs text-zinc-400 flex items-center gap-1.5">
@@ -247,7 +246,7 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=25"></script>
+    <script type="module" src="./script.js?v=26"></script>
 <style>#menu-wrap:has(.bg-rose-500:not(.hidden)) #menu-btn::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:9px;background:#f43f5e}</style>
     <script>
         document.addEventListener('click', (e) => {
