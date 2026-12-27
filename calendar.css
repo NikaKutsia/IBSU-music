@@ -78,3 +78,6 @@ body, body * { font-family: "Noto Sans Georgian", system-ui, sans-serif !importa
 
 /* menu: three staggered lines (Font Awesome) */
 .menu-bars { width: 20px; height: 20px; background: #fff; -webkit-mask: url("https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/svgs/solid/bars-staggered.svg") center / contain no-repeat; mask: url("https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/svgs/solid/bars-staggered.svg") center / contain no-repeat; }
+
+/* all-day and blocked names match the size of "Open" */
+#grid-body button.closed-slot, #grid-body button.open-slot, #mobile-slots-container button.closed-slot * { font-size: 14px; }

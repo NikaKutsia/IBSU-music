@@ -377,7 +377,7 @@ const isConfigured = true;
                     btn.className = 'w-full h-11 rounded-lg text-[11px] font-semibold px-1.5 flex flex-col items-center justify-center transition cursor-pointer disabled:cursor-default border ';
 
                                        if (!booking && hasStarted(dateKey, h)) {
-                        closeSlot(btn, '<span>Closed</span>');
+                        closeSlot(btn, ''); btn.setAttribute('aria-label', 'Closed');
                     } else if (!booking) {
                         btn.className += 'open-slot';
                         btn.innerHTML = `<span>Open</span>`;
@@ -465,7 +465,7 @@ const isConfigured = true;
                     const time = `<div class="font-semibold text-sm text-left">${formatHourRange(h)}</div>`;
 
                     if (!booking && hasStarted(dateKey, h)) {
-                        closeSlot(btn, `${time}<span class="text-sm font-semibold">Closed</span>`);
+                        closeSlot(btn, time); btn.setAttribute('aria-label', 'Closed');
                     } else if (!booking) {
                         btn.className += 'open-slot';
                         btn.innerHTML = `${time}<span class="text-sm font-semibold">Open</span>`;
