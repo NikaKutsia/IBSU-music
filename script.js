@@ -25,9 +25,11 @@ const isConfigured = true;
         const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
         const WEEKS = 4;
+        const isGone = (dateKey, hour) => hasStarted(dateKey, bookingsMap[formatSlotKey(dateKey, hour)] ? hour + 1 : hour);
+        const notOver = (b) => !hasStarted(b.date, b.hour + 1);
         function weekTitle(dates, first) {
             const week = dates.filter(d => d >= first).slice(0, 7 - (first.getDay() + 6) % 7);
-            const n = Math.round((week[0] - dates[0]) / 86400000 + (dates[0].getDay() + 6) % 7) / 7 | 0;
+            const n = Math.floor(Math.round((week[0] - getTodayMidnight()) / 86400000 + (getTodayMidnight().getDay() + 6) % 7) / 7);
             const fmt = (d) => `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
             return `${['This week', 'Next week', 'Week 3', 'Week 4'][n]} · ${fmt(week[0])} – ${fmt(week[week.length - 1])}`;
         }
@@ -261,7 +263,7 @@ const isConfigured = true;
 
         // Render Everything
         function renderAll() {
-            const dates = getRollingDates();
+            let dates = getRollingDates();
             const first = dates[0];
             const last = dates[dates.length - 1];
             const rangeLabel = document.getElementById('current-range-label');
@@ -272,6 +274,7 @@ const isConfigured = true;
                 rangeLabel.textContent = `${startStr} – ${endStr}`;
             }
 
+            dates = dates.filter(d => HOURS.some(x => !isGone(formatDateObjKey(d), x)));
             const dateKeys = dates.map(formatDateObjKey);
             if (!selectedMobileDateKey || !dateKeys.includes(selectedMobileDateKey)) {
                 selectedMobileDateKey = dateKeys[0];
@@ -332,6 +335,7 @@ const isConfigured = true;
                     const booking = bookingsMap[slotKey];
                     const td = document.createElement('td');
                     td.className = 'p-1.5 border-l border-zinc-800/50';
+                    if (isGone(dateKey, h)) { tr.appendChild(td); return; }
 
                     const btn = document.createElement('button');
                     btn.className = 'w-full h-11 rounded-lg text-[11px] font-semibold px-1.5 flex flex-col items-center justify-center transition cursor-pointer disabled:cursor-default border ';
@@ -416,6 +420,7 @@ const isConfigured = true;
                 section.innerHTML = `<h3 class="pt-2 text-base font-bold text-zinc-50">${date}, ${day}</h3>`;
 
                 HOURS.forEach((h) => {
+                    if (isGone(dateKey, h)) return;
                     const booking = bookingsMap[formatSlotKey(dateKey, h)];
                     const btn = document.createElement('button');
                     btn.className = 'w-full px-4 py-3.5 rounded-xl border flex items-center justify-between cursor-pointer ';
@@ -474,6 +479,11 @@ const isConfigured = true;
                 }
             }
 
+            const name = document.getElementById('req-name').value.trim();
+            const phone = document.getElementById('req-contact').value.trim();
+            const known = !!name && phone.replace(/\D/g, '').length >= 9;
+            document.getElementById('booking-as-name').textContent = `${name} · ${phone}`;
+            showFields(!known);
             document.getElementById('booking-modal').classList.remove('hidden');
         };
 
@@ -531,7 +541,7 @@ const isConfigured = true;
                     throw new Error('Not connected. Reload and try again.');
                 }
                 closeBookingModal();
-                showToast('Request submitted! Waiting for president approval.', 'amber');
+                showSent();
             } catch (err) {
                 console.error("Failed to save booking:", err);
                 showToast(err.message || 'Request failed.', 'rose');
@@ -643,6 +653,24 @@ const isConfigured = true;
                 list.appendChild(row);
             });
         }
+        function showSent() {
+            const box = document.createElement('div');
+            box.className = 'fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/75';
+            box.innerHTML = `<div class="bg-studio-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-6 space-y-3 text-center">
+                <h3 class="text-lg font-bold text-zinc-50">Request sent!</h3>
+                <p class="text-sm text-zinc-400">It’s waiting for an admin to approve it.</p>
+                <button data-mine class="w-full py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-emerald-950 cursor-pointer">View my bookings</button>
+                <button data-ok class="w-full py-2.5 rounded-xl text-sm font-semibold bg-studio-800 text-zinc-50 cursor-pointer">OK</button>
+            </div>`;
+            box.querySelector('[data-ok]').onclick = () => box.remove();
+            box.querySelector('[data-mine]').onclick = () => { box.remove(); openMine(); };
+            document.body.appendChild(box);
+        }
+        // Returning members see one line instead of the two fields
+        function showFields(show) {
+            ['req-name', 'req-contact'].forEach(id => document.getElementById(id).closest('div').classList.toggle('hidden', !show));
+            document.getElementById('booking-as').classList.toggle('hidden', show);
+        }
         window.openMine = function() {
             const box = document.createElement('div');
             box.id = 'mine-modal';
@@ -731,7 +759,7 @@ const isConfigured = true;
 
         function updatePendingBadges() {
             const all = Object.values(bookingsMap);
-            const pendingCount = all.filter(b => b.status === 'pending').filter(isFirst).length;
+            const pendingCount = all.filter(b => b.status === 'pending' && isFirst(b) && groupOf(b).some(notOver)).length;
             const approvedCount = all.filter(b => b.status === 'approved').length;
 
             const badge = document.getElementById('pending-badge');
@@ -753,7 +781,7 @@ const isConfigured = true;
             if (!list) return;
 
             const items = Object.values(bookingsMap)
-                .filter(b => b.status === currentAdminTab && isFirst(b))
+                .filter(b => b.status === currentAdminTab && isFirst(b) && groupOf(b).some(notOver))
                 .sort((a, b) => (a.date + pad(a.hour)).localeCompare(b.date + pad(b.hour)));
 
             if (items.length === 0) {
