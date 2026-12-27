@@ -349,12 +349,12 @@ const isConfigured = true;
                     } else if (booking.status === 'pending') {
                         btn.className += personClass(booking);
                         btn.innerHTML = `<span class="truncate max-w-full">${esc(booking.name)}</span><span class="text-[9px] opacity-80">Pending Approval</span>`;
-                        if (isMine(booking)) btn.onclick = () => openSlotInfo(booking);
+                        if (canOpen(booking)) btn.onclick = () => openSlotInfo(booking);
                         else { btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default'); }
                     } else {
                         btn.className += personClass(booking);
                         btn.innerHTML = `<span class="truncate max-w-full font-bold">${esc(booking.name)}</span><span class="text-[9px] opacity-80">Booked</span>`;
-                        if (isMine(booking)) btn.onclick = () => openSlotInfo(booking);
+                        if (canOpen(booking)) btn.onclick = () => openSlotInfo(booking);
                         else { btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default'); }
                     }
 
@@ -376,7 +376,7 @@ const isConfigured = true;
             selectedMobileDateKey = key;
             strip.querySelectorAll('button').forEach((chip) => {
                 const on = chip.dataset.day === key;
-                chip.className = `shrink-0 w-24 py-2 rounded-xl border text-center cursor-pointer ${on ? 'bg-emerald-500 text-emerald-950 border-emerald-400 font-bold' : 'bg-studio-900 text-zinc-300 border-zinc-800'}`;
+                chip.className = `shrink-0 w-24 py-2 rounded-xl border text-center cursor-pointer ${on ? 'bg-emerald-500 text-white border-emerald-400 font-bold' : 'bg-studio-900 text-zinc-300 border-zinc-800'}`;
                 if (on) strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
             });
         }
@@ -436,7 +436,7 @@ const isConfigured = true;
                         const pending = booking.status === 'pending';
                         btn.className += personClass(booking);
                         btn.innerHTML = `<div>${time}<div class="text-xs text-left">${esc(booking.name)}</div></div><span class="text-sm font-semibold">${pending ? 'Pending' : 'Booked'}</span>`;
-                        if (isMine(booking)) btn.onclick = () => openSlotInfo(booking);
+                        if (canOpen(booking)) btn.onclick = () => openSlotInfo(booking);
                         else { btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default'); }
                     }
                     section.appendChild(btn);
@@ -567,7 +567,7 @@ const isConfigured = true;
                     <label class="flex items-center gap-3 text-sm font-semibold text-zinc-50 cursor-pointer"><input type="checkbox" class="w-5 h-5 shrink-0"> I understand and agree to these rules</label>
                     <div class="flex gap-2">
                         <button type="button" data-no class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-studio-800 text-zinc-50 cursor-pointer">Cancel</button>
-                        <button type="button" data-yes disabled class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-emerald-950 cursor-pointer disabled:opacity-40 disabled:cursor-default">Agree and send</button>
+                        <button type="button" data-yes disabled class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-white cursor-pointer disabled:opacity-40 disabled:cursor-default">Agree and send</button>
                     </div>
                 </div>`;
                 const yes = box.querySelector('[data-yes]');
@@ -599,6 +599,10 @@ const isConfigured = true;
             const cancel = document.getElementById('info-cancel');
             cancel.classList.toggle('hidden', !isMine(booking));
             cancel.onclick = () => cancelMyRequest(booking);
+            const admin = isAdminUnlocked && booking.status === 'pending';
+            document.getElementById('info-admin').classList.toggle('hidden', !admin);
+            document.getElementById('info-approve').onclick = async () => { await approveBooking(booking.slotKey); closeSlotInfo(); };
+            document.getElementById('info-reject').onclick = async () => { await rejectOrCancelBooking(booking.slotKey); closeSlotInfo(); };
             document.getElementById('slot-info-modal').classList.remove('hidden');
         };
 
@@ -659,7 +663,7 @@ const isConfigured = true;
             box.innerHTML = `<div class="bg-studio-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-6 space-y-3 text-center">
                 <h3 class="text-lg font-bold text-zinc-50">Request sent!</h3>
                 <p class="text-sm text-zinc-400">It’s waiting for an admin to approve it.</p>
-                <button data-mine class="w-full py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-emerald-950 cursor-pointer">View my bookings</button>
+                <button data-mine class="w-full py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-white cursor-pointer">View my bookings</button>
                 <button data-ok class="w-full py-2.5 rounded-xl text-sm font-semibold bg-studio-800 text-zinc-50 cursor-pointer">OK</button>
             </div>`;
             box.querySelector('[data-ok]').onclick = () => box.remove();
@@ -684,6 +688,8 @@ const isConfigured = true;
             document.body.appendChild(box);
             renderMine();
         };
+
+        const canOpen = (b) => isMine(b) || (isAdminUnlocked && b.status === 'pending');
 
         // Requests sent from this device
         function myRequests() { try { return JSON.parse(load('ibsu_mine')) || {}; } catch (e) { return {}; } }
@@ -729,6 +735,7 @@ const isConfigured = true;
             if (val === ADMIN_PIN) {
                 isAdminUnlocked = true;
                 save('ibsu_admin', '1');
+            renderAll();
                 document.getElementById('admin-pin-screen').classList.add('hidden');
                 document.getElementById('admin-content').classList.remove('hidden');
                 renderAdminList();
@@ -740,6 +747,7 @@ const isConfigured = true;
         window.lockAdmin = function() {
             isAdminUnlocked = false;
             save('ibsu_admin', '0');
+            renderAll();
             closeAdminModal();
         };
 
@@ -806,7 +814,7 @@ const isConfigured = true;
                     </div>
                     <div class="pt-1 flex items-center gap-2">
                         ${b.status === 'pending' ? `
-                            <button onclick="approveBooking('${b.slotKey || b.id}')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-emerald-950 transition cursor-pointer">
+                            <button onclick="approveBooking('${b.slotKey || b.id}')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-white transition cursor-pointer">
                                 Approve
                             </button>
                         ` : ''}
