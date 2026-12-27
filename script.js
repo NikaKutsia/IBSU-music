@@ -205,7 +205,7 @@ const isConfigured = true;
         }
 
         function updateAlertLabel() {
-            document.getElementById('notify-icon').src = alertsOn() ? './bell-on.png' : './bell.png';
+            document.getElementById('notify-icon').src = alertsOn() ? 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f514.svg' : 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f515.svg';
         }
 
         async function subscribePush() {
@@ -276,7 +276,7 @@ const isConfigured = true;
             updateThemeIcon();
         };
         function updateThemeIcon() {
-            document.getElementById('theme-icon').src = document.documentElement.classList.contains('light') ? './moon.png' : './sun.png';
+            document.getElementById('theme-icon').src = document.documentElement.classList.contains('light') ? 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f31c.svg' : 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f31e.svg';
         }
 
         // Toast Helper

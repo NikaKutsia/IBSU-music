@@ -9,10 +9,6 @@ main .uppercase { text-transform: none; letter-spacing: 0; }
 #grid-body td { padding: 0; border: 0 solid rgb(var(--z800)); border-width: 0 0 1px 1px; }
 #grid-body td:first-child { border-left-width: 0; padding: 0 14px; }
 #grid-body td[colspan] button, #grid-body td button { width: 100%; height: 46px; border-radius: 0; margin: 0; }
-#grid-body button.open-slot { background: transparent; border: 0; color: transparent; }
-#grid-body button.open-slot::after { content: "+"; font-size: 18px; font-weight: 400; color: rgb(var(--z500)); }
-#grid-body button.open-slot:hover, #grid-body button.open-slot:focus-visible { background: #1456a6; color: #fff; }
-#grid-body button.open-slot:hover::after { content: ""; }
 #grid-body button.closed-slot { border: 0; background: repeating-linear-gradient(135deg, transparent 0 6px, rgb(var(--s800)) 6px 7px); }
 #grid-body button.person { height: 42px; margin: 2px; width: calc(100% - 4px); border: 0; border-left: 4px solid rgb(255 255 255 / .55); border-radius: 3px; text-align: left; padding: 0 6px; }
 #grid-body tr td[colspan]:only-child { padding: 14px 0 6px; background: rgb(var(--s900)); border-left: 0; }
@@ -26,8 +22,6 @@ main .uppercase { text-transform: none; letter-spacing: 0; }
 #mobile-slots-container button.person { border-left: 4px solid rgb(255 255 255 / .55); border-radius: 3px; margin: 2px 0; }
 #mobile-day-strip button { width: 5.5rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; }
 #mobile-day-strip button.bg-emerald-500 { background: transparent; color: rgb(var(--z50)); border-bottom-color: #2a78d0; }
-#grid-body button.open-slot > * { display: none; }
-#grid-body button.open-slot:hover::after { content: "+"; color: #fff; }
 /* status dot colors */
 #sync-dot.bg-amber-400 { background: #fbbf24; }
 #sync-dot.bg-emerald-400 { background: #34d399; }
@@ -55,9 +49,6 @@ header img[alt="IBSU"] { border-radius: 50%; background: #fff; padding: 2px; }
 #grid-body tr td[colspan]:only-child span, #mobile-slots-container h2 { display: inline-block; background: #1456a6; color: #fff; padding: 4px 12px; border-radius: 99px; font-family: Fredoka, Inter, sans-serif; font-size: 13px; }
 #mobile-slots-container h2 { margin-top: 18px; }
 #mobile-slots-container h3 { font-family: Fredoka, Inter, sans-serif; font-size: 1.2rem; }
-#grid-body button.open-slot::after, #grid-body button.open-slot:hover::after { content: "♪"; font-size: 20px; color: #5b9fe6; }
-#grid-body button.open-slot:hover::after { content: "♫"; color: #fff; }
-#mobile-slots-container button.open-slot span::before { content: "♪ "; font-size: 17px; }
 #grid-body button.person, #mobile-slots-container button.person { border-radius: 10px; border-left: 0; border-bottom: 3px solid rgb(0 0 0 / .28); font-family: Fredoka, Inter, sans-serif; }
 #grid-body button.person { text-align: center; }
 #mobile-day-strip button.bg-emerald-500 { background: #1456a6; color: #fff; border-radius: 12px; border-bottom-color: transparent; }
@@ -66,3 +57,19 @@ header img[alt="IBSU"] { border-radius: 50%; background: #fff; padding: 2px; }
 .person.h0{background:#e0524f} .person.h28{background:#e8772e} .person.h50{background:#c98a0c} .person.h85{background:#6a9f2f}
 .person.h140{background:#2f9e56} .person.h172{background:#0f9488} .person.h195{background:#a06a4d} .person.h215{background:#607d8b}
 .person.h240{background:#8a8a22} .person.h270{background:#8a5cc7} .person.h300{background:#b04f9e} .person.h330{background:#dc4c80}
+
+/* free times just say Open */
+#grid-body button.open-slot { background: transparent; border: 0; color: #5b9fe6; font-family: Fredoka, Inter, sans-serif; font-size: 14px; }
+html.light #grid-body button.open-slot { color: #1456a6; }
+#grid-body button.open-slot:hover, #grid-body button.open-slot:focus-visible { background: #1456a6; color: #fff; }
+
+/* dropdown menu: same blue as the header */
+#menu { background: #1456a6; border-color: rgb(255 255 255 / .35); }
+#menu > * { color: #fff; }
+#menu > *:hover { background: rgb(255 255 255 / .16); }
+
+/* campus photo behind a solid calendar */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url("./campus.jpg") center / cover no-repeat; }
+#mobile-slots-container, #mobile-day-bar { background: rgb(var(--s900)); }
+#mobile-slots-container { padding-left: 10px; padding-right: 10px; border-radius: 0 0 8px 8px; }
+#mobile-day-bar { padding-left: 10px; padding-right: 10px; border-radius: 8px 8px 0 0; }
