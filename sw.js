@@ -2,7 +2,7 @@ self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('push', (e) => {
   e.waitUntil(self.registration.showNotification('IBSU Music Club', {
-    body: 'New booking request. Open the admin panel.',
+    body: 'Booking update. Open the admin panel.',
     icon: './ibsu-logo.png'
   }));
 });

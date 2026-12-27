@@ -35,26 +35,38 @@
 
             <!-- Right Actions -->
             <div class="flex items-center gap-2 shrink-0">
-                <a href="./rules.html" aria-label="Room rules and contacts" title="Rules and contacts" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-studio-800 hover:bg-studio-700 border border-zinc-700/80 transition cursor-pointer">
+            <button onclick="openMine()" aria-label="My bookings" title="My bookings" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-studio-800 hover:bg-studio-700 border border-zinc-700/80 cursor-pointer"><img src="./mine.png" alt="" class="w-5 h-5"></button>
+            <div id="menu-wrap" class="relative shrink-0">
+                <button id="menu-btn" aria-label="Menu" class="relative w-10 h-10 flex items-center justify-center rounded-xl bg-studio-800 border border-zinc-700/80 text-zinc-200 cursor-pointer">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div id="menu" class="hidden absolute right-0 top-12 z-40 w-56 p-2 rounded-2xl bg-studio-900 border border-zinc-700 shadow-2xl">
+                <a href="./rules.html" aria-label="Room rules and contacts" title="Rules and contacts" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer">
                     <img src="./book.png" alt="" class="w-5 h-5">
+                    <b class="font-medium">Rules and contacts</b>
                 </a>
-                <button onclick="toggleTheme()" aria-label="Switch light or dark mode" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-studio-800 hover:bg-studio-700 border border-zinc-700/80 transition cursor-pointer">
+                <button onclick="toggleTheme()" aria-label="Switch light or dark mode" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer">
                     <img id="theme-icon" src="./sun.png" alt="" class="w-5 h-5">
+                    <b class="font-medium">Dark / light</b>
                 </button>
 
-                <button id="btn-notify" onclick="toggleAlerts()" aria-label="Alerts" title="Turn alerts on or off" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-studio-800 hover:bg-studio-700 border border-zinc-700/80 transition cursor-pointer">
+                <button id="btn-notify" onclick="toggleAlerts()" aria-label="Alerts" title="Turn alerts on or off" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer">
                     <img id="notify-icon" src="./bell.png" alt="" class="w-5 h-5">
+                    <b class="font-medium">Alerts</b>
                 </button>
 
                 <!-- Admin Mode / Requests Button -->
                 <button id="btn-admin-open" onclick="openAdminModal()"
-                    aria-label="Admin" title="Admin" class="relative text-zinc-300 w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-studio-800 hover:bg-studio-700 border border-zinc-700/80 transition cursor-pointer">
+                    aria-label="Admin" title="Admin" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
-                    <span id="pending-badge" class="hidden absolute -top-2 -right-2 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-md shadow-rose-950/60 badge-pulse">0</span>
+                    <span id="pending-badge" class="hidden ml-auto order-last min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-md shadow-rose-950/60 badge-pulse">0</span>
+                    <b class="font-medium">Admin</b>
                 </button>
             </div>
+            </div>
+        </div>
         </div>
     </header>
 
@@ -122,6 +134,9 @@
                         class="w-full px-3.5 py-2.5 rounded-xl bg-studio-950 border border-zinc-700 text-sm text-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 transition">
                 </div>
 
+                <label class="block text-xs font-semibold text-zinc-300">How long?
+                    <select id="req-hours" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-studio-950 border border-zinc-700 text-sm text-zinc-50"></select>
+                </label>
                 <div class="pt-2 flex items-center gap-2.5">
                     <button type="button" onclick="closeBookingModal()"
                         class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-studio-800 hover:bg-studio-700 text-zinc-300 transition cursor-pointer">
@@ -222,6 +237,14 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=16"></script>
+    <script type="module" src="./script.js?v=18"></script>
+<style>#menu-wrap:has(.bg-rose-500:not(.hidden)) #menu-btn::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:9px;background:#f43f5e}</style>
+    <script>
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('menu');
+            if (e.target.closest('#menu-btn')) menu.classList.toggle('hidden');
+            else if (!e.target.closest('#theme-icon, [onclick="toggleTheme()"]')) menu.classList.add('hidden');
+        });
+    </script>
 </body>
 </html>

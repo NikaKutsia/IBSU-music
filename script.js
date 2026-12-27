@@ -279,6 +279,7 @@ const isConfigured = true;
 
             if (!isConfigured && Object.keys(bookingsMap).length + (load('ibsu_demo') ? 1 : 0)) save('ibsu_demo', JSON.stringify(bookingsMap));
             renderDesktopGrid(dates);
+            renderMine();
             renderMobileView(dates);
             updatePendingBadges();
             if (isAdminUnlocked) renderAdminList();
@@ -349,7 +350,8 @@ const isConfigured = true;
                     } else {
                         btn.className += personClass(booking);
                         btn.innerHTML = `<span class="truncate max-w-full font-bold">${esc(booking.name)}</span><span class="text-[9px] opacity-80">Booked</span>`;
-                        btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default');
+                        if (isMine(booking)) btn.onclick = () => openSlotInfo(booking);
+                        else { btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default'); }
                     }
 
 
@@ -429,7 +431,7 @@ const isConfigured = true;
                         const pending = booking.status === 'pending';
                         btn.className += personClass(booking);
                         btn.innerHTML = `<div>${time}<div class="text-xs text-left">${esc(booking.name)}</div></div><span class="text-sm font-semibold">${pending ? 'Pending' : 'Booked'}</span>`;
-                        if (pending && isMine(booking)) btn.onclick = () => openSlotInfo(booking);
+                        if (isMine(booking)) btn.onclick = () => openSlotInfo(booking);
                         else { btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default'); }
                     }
                     section.appendChild(btn);
@@ -459,6 +461,10 @@ const isConfigured = true;
             document.getElementById('booking-hour').value = hour;
             document.getElementById('modal-slot-subtitle').textContent = `${dateKey} • ${formatHourRange(hour)}`;
             document.getElementById('booking-form').reset();
+            let free = 1;
+            while (free < 3 && HOURS.includes(hour + free) && !bookingsMap[formatSlotKey(dateKey, hour + free)]) free++;
+            document.getElementById('req-hours').innerHTML = Array.from({ length: free }, (_, i) =>
+                `<option value="${i + 1}">${i + 1} hour${i ? 's' : ''} (${pad(hour)}:00–${pad(hour + i + 1)}:00)</option>`).join('');
 
             const savedProfile = getMemberProfile();
             if (savedProfile && savedProfile.name) {
@@ -500,7 +506,9 @@ const isConfigured = true;
                 status: 'pending',
                 createdAt: new Date().toISOString()
             };
-            const remember = () => save('ibsu_mine', JSON.stringify({ ...myRequests(), [slotKey]: payload.createdAt }));
+            const count = Number(document.getElementById('req-hours').value) || 1;
+            const items = Array.from({ length: count }, (_, i) => ({ ...payload, hour: hour + i, slotKey: formatSlotKey(date, hour + i) }));
+            const remember = () => save('ibsu_mine', JSON.stringify({ ...myRequests(), ...Object.fromEntries(items.map(x => [x.slotKey, x.createdAt])) }));
 
             try {
                 if (contact.replace(/\D/g, '').length < 9) throw new Error('Enter a full phone number.');
@@ -509,15 +517,14 @@ const isConfigured = true;
                 if (hasStarted(date, hour)) { renderAll(); throw new Error('That slot has already started.'); }
                 remember();
                 if (db && currentUser) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'rehearsal_bookings', slotKey);
                     await runTransaction(db, async (tx) => {
-                        if ((await tx.get(docRef)).exists()) throw new Error('Someone just took that slot.');
-                        tx.set(docRef, { ...payload, serverCreatedAt: serverTimestamp() });
+                        for (const x of items) if ((await tx.get(slotRef(x.slotKey))).exists()) throw new Error('Someone just took one of those hours.');
+                        items.forEach((x) => tx.set(slotRef(x.slotKey), { ...x, serverCreatedAt: serverTimestamp() }));
                     });
                     if (PUSH_URL) fetch(PUSH_URL + '/notify', { method: 'POST', keepalive: true }).catch(console.warn);
                 } else if (!isConfigured) {
-                    if (bookingsMap[slotKey]) throw new Error('Someone just took that slot.');
-                    bookingsMap[slotKey] = { id: slotKey, ...payload };
+                    if (items.some(x => bookingsMap[x.slotKey])) throw new Error('Someone just took one of those hours.');
+                    items.forEach((x) => { bookingsMap[x.slotKey] = { id: x.slotKey, ...x }; });
                     renderAll();
                     triggerBrowserNotification(payload);
                 } else {
@@ -574,13 +581,13 @@ const isConfigured = true;
             }
 
             document.getElementById('info-title').textContent = booking.name;
-            document.getElementById('info-time').textContent = `${booking.date} • ${formatHourRange(booking.hour)}`;
+            document.getElementById('info-time').textContent = `${booking.date} • ${rangeOf(booking)}`;
             document.getElementById('info-details').innerHTML = `
                 <div><span class="text-zinc-500">Name / Band:</span> <span class="font-medium text-zinc-50">${esc(booking.name)}</span></div>
                 ${isAdminUnlocked ? `<div><span class="text-zinc-500">Phone Number:</span> <span class="font-medium text-emerald-400">${esc(booking.contact)}</span></div>` : ''}
             `;
             const cancel = document.getElementById('info-cancel');
-            cancel.classList.toggle('hidden', !(booking.status === 'pending' && isMine(booking)));
+            cancel.classList.toggle('hidden', !isMine(booking));
             cancel.onclick = () => cancelMyRequest(booking);
             document.getElementById('slot-info-modal').classList.remove('hidden');
         };
@@ -590,28 +597,79 @@ const isConfigured = true;
             document.getElementById('slot-info-modal').classList.add('hidden');
         };
 
+        function groupOf(b) {
+            return Object.values(bookingsMap).filter(x => x.date === b.date && x.createdAt === b.createdAt).sort((a, c) => a.hour - c.hour);
+        }
+        function rangeOf(b) {
+            const g = groupOf(b);
+            return g.length ? `${pad(g[0].hour)}:00–${pad(g[g.length - 1].hour + 1)}:00` : formatHourRange(b.hour);
+        }
+        const isFirst = (b) => groupOf(b)[0]?.slotKey === b.slotKey;
+        const slotRef = (key) => doc(db, 'artifacts', appId, 'public', 'data', 'rehearsal_bookings', key);
+
+        // Applies one change to every hour of a request: a patch, or null to delete
+        async function changeGroup(booking, patch) {
+            const keys = groupOf(booking).map(x => x.slotKey);
+            if (!keys.length) throw new Error('This booking no longer exists.');
+            if (db) {
+                await runTransaction(db, async (tx) => {
+                    const snaps = [];
+                    for (const k of keys) snaps.push(await tx.get(slotRef(k)));
+                    snaps.forEach((snap) => {
+                        if (!snap.exists() || snap.data().createdAt !== booking.createdAt) throw new Error('This booking has changed. Try again.');
+                        patch ? tx.update(snap.ref, patch) : tx.delete(snap.ref);
+                    });
+                });
+            } else {
+                keys.forEach((k) => { if (patch) Object.assign(bookingsMap[k], patch); else delete bookingsMap[k]; });
+                save('ibsu_demo', JSON.stringify(bookingsMap));
+                renderAll();
+            }
+        }
+
+        function renderMine() {
+            const list = document.getElementById('mine-list');
+            if (!list) return;
+            const items = Object.values(bookingsMap)
+                .filter(b => isMine(b) && isFirst(b) && !hasStarted(b.date, b.hour))
+                .sort((a, b) => a.slotKey.localeCompare(b.slotKey));
+            list.innerHTML = items.length ? '' : '<p class="text-sm text-zinc-400">No upcoming bookings from this device.</p>';
+            items.forEach((b) => {
+                const d = new Date(`${b.date}T00:00:00`);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-studio-950 border border-zinc-800';
+                row.innerHTML = `<div><div class="text-sm font-bold text-zinc-50">${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${WEEKDAYS[d.getDay()]}</div><div class="text-xs text-zinc-400">${rangeOf(b)} · ${b.status === 'pending' ? 'Pending' : 'Approved'}</div></div><button class="px-3 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white cursor-pointer">Cancel</button>`;
+                row.querySelector('button').onclick = () => cancelMyRequest(b);
+                list.appendChild(row);
+            });
+        }
+        window.openMine = function() {
+            const box = document.createElement('div');
+            box.id = 'mine-modal';
+            box.className = 'fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/75';
+            box.innerHTML = `<div class="bg-studio-900 border border-zinc-700 rounded-2xl max-w-md w-full p-5 space-y-3">
+                <h3 class="font-bold text-zinc-50">My bookings</h3>
+                <div id="mine-list" class="space-y-2 overflow-y-auto" style="max-height:60vh"></div>
+                <button class="w-full py-2.5 rounded-xl text-xs font-semibold bg-studio-800 text-zinc-50 cursor-pointer" data-close>Close</button>
+            </div>`;
+            box.querySelector('[data-close]').onclick = () => box.remove();
+            document.body.appendChild(box);
+            renderMine();
+        };
+
         // Requests sent from this device
         function myRequests() { try { return JSON.parse(load('ibsu_mine')) || {}; } catch (e) { return {}; } }
         function isMine(b) { return myRequests()[b.slotKey] === b.createdAt; }
 
         window.cancelMyRequest = async function(booking) {
-            const check = (now) => {
-                if (!now || now.createdAt !== booking.createdAt || now.status !== 'pending') throw new Error('This request can no longer be cancelled.');
-            };
+            if (!confirm(`Cancel your booking, ${rangeOf(booking)}?`)) return;
             try {
-                if (db) {
-                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rehearsal_bookings', booking.slotKey);
-                    await runTransaction(db, async (tx) => {
-                        check((await tx.get(ref)).data());
-                        tx.delete(ref);
-                    });
-                } else {
-                    check(bookingsMap[booking.slotKey]);
-                    delete bookingsMap[booking.slotKey];
-                    save('ibsu_demo', JSON.stringify(bookingsMap));
-                    renderAll();
-                }
-                showToast('Request cancelled.', 'emerald');
+                const first = groupOf(booking)[0];
+                if (first && hasStarted(first.date, first.hour)) throw new Error('This booking has already started.');
+                const approved = first?.status === 'approved';
+                await changeGroup(booking, null);
+                if (approved && PUSH_URL && db) fetch(PUSH_URL + '/notify', { method: 'POST', keepalive: true }).catch(console.warn);
+                showToast('Booking cancelled.', 'emerald');
             } catch (e) {
                 showToast(e.message, 'rose');
             }
@@ -673,7 +731,7 @@ const isConfigured = true;
 
         function updatePendingBadges() {
             const all = Object.values(bookingsMap);
-            const pendingCount = all.filter(b => b.status === 'pending').length;
+            const pendingCount = all.filter(b => b.status === 'pending').filter(isFirst).length;
             const approvedCount = all.filter(b => b.status === 'approved').length;
 
             const badge = document.getElementById('pending-badge');
@@ -695,7 +753,7 @@ const isConfigured = true;
             if (!list) return;
 
             const items = Object.values(bookingsMap)
-                .filter(b => b.status === currentAdminTab)
+                .filter(b => b.status === currentAdminTab && isFirst(b))
                 .sort((a, b) => (a.date + pad(a.hour)).localeCompare(b.date + pad(b.hour)));
 
             if (items.length === 0) {
@@ -711,7 +769,7 @@ const isConfigured = true;
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <div class="text-sm font-bold text-zinc-50">${esc(b.name)}</div>
-                            <div class="text-xs font-semibold text-emerald-400">${b.date} • ${formatHourRange(b.hour)}</div>
+                            <div class="text-xs font-semibold text-emerald-400">${b.date} • ${rangeOf(b)}</div>
                         </div>
                         <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${b.status === 'pending' ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'}">${b.status}</span>
                     </div>
@@ -736,34 +794,20 @@ const isConfigured = true;
 
         window.approveBooking = async function(slotKey) {
             try {
-                if (db && currentUser) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'rehearsal_bookings', slotKey);
-                    await updateDoc(docRef, { status: 'approved' });
-                } else if (bookingsMap[slotKey]) {
-                    bookingsMap[slotKey].status = 'approved';
-                    renderAll();
-                }
+                await changeGroup(bookingsMap[slotKey], { status: 'approved' });
                 showToast('Booking approved & locked!', 'emerald');
-            } catch (err) {
-                console.error("Approve failed:", err);
-                showToast('Failed to approve booking.', 'rose');
+            } catch (e) {
+                showToast(e.message, 'rose');
             }
         };
 
         window.rejectOrCancelBooking = async function(slotKey) {
-            if (!confirm('Remove this booking and reopen the slot?')) return;
+            if (!confirm('Remove this booking and reopen the time?')) return;
             try {
-                if (db && currentUser) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'rehearsal_bookings', slotKey);
-                    await deleteDoc(docRef);
-                } else {
-                    delete bookingsMap[slotKey];
-                    renderAll();
-                }
-                showToast('Slot reopened for members.', 'amber');
-            } catch (err) {
-                console.error("Delete failed:", err);
-                showToast('Failed to update slot.', 'rose');
+                await changeGroup(bookingsMap[slotKey], null);
+                showToast('Time reopened for members.', 'amber');
+            } catch (e) {
+                showToast(e.message, 'rose');
             }
         };
 
