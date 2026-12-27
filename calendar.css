@@ -35,3 +35,6 @@ main .uppercase { text-transform: none; letter-spacing: 0; }
 header > div.flex { position: relative; justify-content: center; }
 header > div > :first-child { min-width: 0; max-width: calc(100% - 104px); }
 header > div > :last-child { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+/* menu button ends where the calendar ends (same side padding as the page) */
+@media (min-width: 640px) { header > div.flex > :last-child { right: 24px; } }
+@media (min-width: 1024px) { header > div.flex > :last-child { right: 32px; } }

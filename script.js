@@ -151,7 +151,6 @@ const isConfigured = true;
                     }
                     if (snapshot.metadata.fromCache && snapshot.empty) return; // keep the saved copy
                     const newMap = {};
-                    let note = '';
                     let addedPending = [];
 
                     snapshot.docChanges().forEach((change) => {
@@ -163,15 +162,13 @@ const isConfigured = true;
 
                     snapshot.forEach((docSnap) => {
                         const data = docSnap.data();
-                        if (docSnap.id === 'announcement') { note = data.text || ''; return; }
+                        if (docSnap.id === 'announcement') { return; }
                         // requests left over from the old approval system count as bookings
                         if (data.status === 'pending' && !hasStarted(data.date, data.hour)) data.status = 'approved';
                         newMap[docSnap.id] = { id: docSnap.id, ...data };
                     });
 
                     bookingsMap = newMap;
-                    showAnnouncement(note);
-                    if (!snapshot.metadata.fromCache) save('ibsu_announce', note);
                     if (!snapshot.metadata.fromCache) save('ibsu_cache', JSON.stringify(newMap));
                     renderAll();
 
@@ -844,24 +841,6 @@ const isConfigured = true;
             link.download = 'music-room.ics';
             link.click();
         }
-        // ---- announcement line above the calendar ----
-        function showAnnouncement(text) {
-            const line = document.getElementById('announce');
-            line.textContent = text;
-            line.classList.toggle('hidden', !text);
-            const input = document.getElementById('announce-input');
-            if (document.activeElement !== input) input.value = text;
-        }
-        window.saveAnnouncement = async function() {
-            const text = document.getElementById('announce-input').value.trim().slice(0, 140);
-            try {
-                if (db) {
-                    // kept beside the bookings so the database rules don't need to change
-                    await runTransaction(db, async (tx) => text ? tx.set(slotRef('announcement'), { status: 'blocked', text }) : tx.delete(slotRef('announcement')));
-                } else { save('ibsu_announce', text); showAnnouncement(text); }
-                showToast(text ? 'Announcement saved.' : 'Announcement removed.', 'emerald');
-            } catch (e) { showToast(e.message, 'rose'); }
-        };
         window.toggleNoShow = async function(key) {
             const b = bookingsMap[key];
             try { await changeGroup(b, { noShow: !b.noShow }); renderAdminList(); } catch (e) { showToast(e.message, 'rose'); }
@@ -1031,7 +1010,6 @@ const isConfigured = true;
         wideScreen.addEventListener('change', () => renderAll());
         updateThemeIcon();
         updateAlertLabel();
-        showAnnouncement(load('ibsu_announce') || '');
         initFirebase();
         setInterval(renderAll, 60000);
         (function onTheHour() {

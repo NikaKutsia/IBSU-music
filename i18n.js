@@ -14,8 +14,7 @@
 
     const T = {
         'Book again': 'ხელახლა დაჯავშნა', 'Add to calendar': 'კალენდარში დამატება', 'No-show': 'არ გამოცხადდა', 'Save': 'შენახვა',
-        'Next week isn’t open yet.': 'შემდეგი კვირა ჯერ არ არის გახსნილი.', 'Announcement (empty = none)': 'განცხადება (ცარიელი = არაფერი)',
-        'Announcement saved.': 'განცხადება შენახულია.', 'Announcement removed.': 'განცხადება წაიშალა.',
+        'Next week isn’t open yet.': 'შემდეგი კვირა ჯერ არ არის გახსნილი.',
         'Bookings': 'ჯავშნები', 'History': 'ისტორია', 'Book': 'დაჯავშნა', 'Cancel booking': 'ჯავშნის გაუქმება', 'Booked!': 'დაჯავშნილია!',
         'Your time is reserved.': 'დრო თქვენთვის შენახულია.', 'Notify me if it’s cancelled': 'შემატყობინეთ, თუ გაუქმდება',
         'That time is already booked.': 'ეს დრო უკვე დაკავებულია.', 'No active bookings.': 'აქტიური ჯავშნები არ არის.', 'No bookings yet.': 'ჯავშნები ჯერ არ არის.',
