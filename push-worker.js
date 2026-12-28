@@ -1,3 +1,7 @@
+const ORIGINS = [
+  'https://ibsu-music.ilovebatsxx.workers.dev',
+  'https://nikakutsia.github.io' 
+];
 const SITE = 'https://ibsu-music.ilovebatsxx.workers.dev/';
 const PIN = '171911';
 
@@ -58,10 +62,17 @@ async function push(endpoint, k, body) {
 
 export default {
   async fetch(request, env) {
-    const headers = { 'Access-Control-Allow-Origin': SITE, 'Access-Control-Allow-Headers': 'Content-Type' };
+        const origin = request.headers.get('Origin');
+    const allowOrigin = ORIGINS.includes(origin) ? origin : ORIGINS[0];
+    const headers = {
+      'Access-Control-Allow-Origin': allowOrigin,
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Vary': 'Origin'
+    };
     const reply = (data, status = 200) => new Response(JSON.stringify(data), { status, headers });
     if (request.method === 'OPTIONS') return new Response(null, { headers });
-    if (request.headers.get('Origin') !== SITE) return reply('forbidden', 403);
+    if (!ORIGINS.includes(origin)) return reply('forbidden', 403);
+
     const path = new URL(request.url).pathname;
 
     if (path === '/key') return reply((await keys(env)).publicKey);
