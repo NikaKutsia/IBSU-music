@@ -11,7 +11,7 @@ const firebaseConfig = {
   measurementId: "G-941LG4P0S6"
 };
 
-        const PUSH_URL = 'https://ibsu-music.ilovebatsxx.workers.dev';
+        const PUSH_URL = 'https://ibsu-push.ilovebatsxx.workers.dev';
         const appId = 'ibsu-music-club';
 const isConfigured = true;
 
