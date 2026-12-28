@@ -2,7 +2,11 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1456a6">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>IBSU Music Club</title>
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./ibsu-logo.png">
@@ -15,7 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css?v=26">
     <link rel="stylesheet" href="./tw.css?v=34">
-    <link rel="stylesheet" href="./calendar.css?v=11">
+    <link rel="stylesheet" href="./calendar.css?v=12">
 <style>.is-offline .open-slot{filter:grayscale(1);opacity:.45;pointer-events:none}</style>
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -44,11 +48,11 @@
                 <button onclick="openMine()" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer"><img src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f3ab.svg" alt="" class="w-5 h-5"><b class="font-medium">My bookings</b></button>
                 <a href="./rules.html" aria-label="Room rules and contacts" title="Rules and contacts" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer">
                     <img src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f3bc.svg" alt="" class="w-5 h-5">
-                    <b class="font-medium">Rules</b>
+                    <b class="font-medium">Rules and contacts</b>
                 </a>
                 <button onclick="toggleTheme()" aria-label="Switch light or dark mode" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer">
                     <img id="theme-icon" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f31e.svg" alt="" class="w-5 h-5">
-                    <b class="font-medium">Theme</b>
+                    <b class="font-medium">Dark / light</b>
                 </button>
 
                 <button id="btn-notify" onclick="toggleAlerts()" aria-label="Alerts" title="Turn alerts on or off" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer">
