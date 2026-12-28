@@ -29,7 +29,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css?v=26">
     <link rel="stylesheet" href="./tw.css?v=34">
-    <link rel="stylesheet" href="./calendar.css?v=12">
+    <link rel="stylesheet" href="./calendar.css?v=13">
 <style>.is-offline .open-slot{filter:grayscale(1);opacity:.45;pointer-events:none}</style>
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -37,11 +37,10 @@
     <header class="sticky top-0 z-30 bg-studio-900/90 backdrop-blur-md border-b border-zinc-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 w-full">
             <!-- Brand -->
-            <div class="flex items-center gap-3 min-w-0">
-                <img src="./logo-small.png" alt="IBSU" class="w-10 h-10 shrink-0 object-contain" onerror="this.replaceWith('IBSU')">
+            <div class="min-w-0 text-center">
                 <div class="truncate">
-                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-50 leading-tight truncate">IBSU Music Club</h1>
-                    <p class="text-[11px] sm:text-xs text-zinc-400 flex items-center gap-1.5">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-50 leading-tight truncate" aria-label="IBSU Music Club">IB<svg class="note-s" viewBox="0 0 16 22" aria-hidden="true"><ellipse cx="5.2" cy="17.8" rx="5" ry="3.7" transform="rotate(-20 5.2 17.8)"/><path d="M8 1h2.2v16.6H8z"/><path d="M9.5 1c.6 4.6 6.500 5.4 6.500 10.800 0 1.700-.6 3-1.400 3.900.8-4.600-1.900-7.200-5.100-7.700z"/></svg>U Music Club</h1>
+                    <p class="text-[11px] sm:text-xs text-zinc-400 flex items-center justify-center gap-1.5">
                         <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
                         <span id="sync-status">Connecting</span>
                     </p>
@@ -91,7 +90,7 @@
             <div id="mobile-day-bar" class="sticky top-16 z-20 bg-studio-950 py-2">
                 <div id="mobile-day-strip" class="relative flex gap-2 overflow-x-auto pb-1"></div>
             </div>
-            <div id="mobile-slots-container" class="space-y-2.5" style="padding-bottom:50vh"></div>
+            <div id="mobile-slots-container" class="space-y-2.5"></div>
         </div>
 
         <!-- Desktop Full Rolling 30-Day Timetable Grid (Visible on >= md screens) -->
@@ -167,7 +166,7 @@
             </div>
     </div>
     <!-- Admin Mode PIN Gate / Drawer Overlay -->
-    <div id="admin-overlay" class="hidden fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm">
+    <div id="admin-overlay" onclick="if (event.target === this) closeAdminModal()" class="hidden fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm">
         <div class="w-full max-w-md bg-studio-900 border-l border-zinc-800 h-full flex flex-col shadow-2xl drawer-enter">
             <!-- Drawer Header -->
             <div class="px-6 py-4 bg-studio-850 border-b border-zinc-800 flex items-center justify-between">
@@ -257,7 +256,7 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=43"></script>
+    <script type="module" src="./script.js?v=44"></script>
 <style>#menu-wrap:has(.bg-rose-500:not(.hidden)) #menu-btn::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:9px;background:#f43f5e}</style>
     <script>
         document.addEventListener('click', (e) => {

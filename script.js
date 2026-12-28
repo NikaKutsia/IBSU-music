@@ -151,12 +151,13 @@ const isConfigured = true;
                     }
                     if (snapshot.metadata.fromCache && snapshot.empty) return; // keep the saved copy
                     const newMap = {};
-                    let addedPending = [];
+                    const added = new Map(); // one entry per booking, however many hours it has
 
                     snapshot.docChanges().forEach((change) => {
                         const data = change.doc.data();
-                        if (initialSnapshotLoaded && change.type === 'added' && data.status !== 'blocked' && !isMine({ ...data })) {
-                            addedPending.push({ id: change.doc.id, ...data });
+                        if (initialSnapshotLoaded && isAdminUnlocked && change.type === 'added' && data.status !== 'blocked' && !isMine(data)) {
+                            const first = added.get(data.createdAt);
+                            if (!first || data.hour < first.hour) added.set(data.createdAt, { id: change.doc.id, ...data });
                         }
                     });
 
@@ -172,12 +173,10 @@ const isConfigured = true;
                     if (!snapshot.metadata.fromCache) save('ibsu_cache', JSON.stringify(newMap));
                     renderAll();
 
-                    if (initialSnapshotLoaded && addedPending.length > 0) {
-                        addedPending.forEach((req) => {
-                            showToast(`New request: ${req.name} (${req.date} ${pad(req.hour)}:00)`, 'amber');
-                            triggerBrowserNotification(req);
-                        });
-                    }
+                    added.forEach((req) => {
+                        showToast(`New booking: ${req.name} (${req.date} ${pad(req.hour)}:00)`, 'amber');
+                        triggerBrowserNotification(req);
+                    });
                     initialSnapshotLoaded = true;
                 }, (error) => {
                     console.error("Firestore subscription error:", error);
@@ -211,8 +210,14 @@ const isConfigured = true;
         async function subscribePush() {
             const reg = await swReady;
             await navigator.serviceWorker.ready;
-            const key = await (await fetch(PUSH_URL + '/key')).json();
+            const res = await fetch(PUSH_URL + '/key');
+            if (!res.ok) throw new Error('Alert server error: ' + res.status);
+            const key = await res.json();
             const applicationServerKey = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+            // A subscription made with an older server key blocks a new one, so drop it
+            const old = await reg.pushManager.getSubscription();
+            const oldKey = old?.options?.applicationServerKey;
+            if (oldKey && String(new Uint8Array(oldKey)) !== String(applicationServerKey)) await old.unsubscribe();
             return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
         }
         const canPush = () => !!PUSH_URL && 'Notification' in window && 'PushManager' in window;
@@ -409,6 +414,8 @@ const isConfigured = true;
         }
 
         window.addEventListener('scroll', () => {
+            const bar = document.getElementById('mobile-day-bar'); // squares its top corners once pinned under the header
+            bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= document.querySelector('header').offsetHeight + 1);
             const sections = [...document.querySelectorAll('#mobile-slots-container section')];
             if (!sections.length || !sections[0].offsetParent) return;
             const current = sections.filter(x => x.getBoundingClientRect().top <= stickyOffset() + 24).pop() || sections[0];
@@ -979,6 +986,8 @@ const isConfigured = true;
         wideScreen.addEventListener('change', () => renderAll());
         updateThemeIcon();
         updateAlertLabel();
+        // Phones can silently replace their push address, so send the current one on each visit
+        if (isAdminUnlocked && canPush() && alertsOn()) registerPush().catch(console.warn);
         initFirebase();
         setInterval(renderAll, 60000);
         (function onTheHour() {

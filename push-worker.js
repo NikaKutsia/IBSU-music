@@ -1,3 +1,8 @@
+// Addresses the site is served from; requests from anywhere else are refused
+const ORIGINS = [
+  'https://ibsu-music.ilovebatsxx.workers.dev',
+  'https://nikakutsia.github.io'
+];
 const SITE = 'https://nikakutsia.github.io/IBSU-music/';
 const PIN = '171911';
 

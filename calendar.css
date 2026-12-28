@@ -42,7 +42,7 @@ header::after { content: ""; display: block; height: 14px; /* piano keys */
 header h1 { font-size: 1.35rem; color: #fff; }
 header p, header p span { color: #d6e6f8; }
 header #menu-btn { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .35); color: #fff; }
-header img[alt="IBSU"] { border-radius: 50%; background: #fff; padding: 2px; }
+header .note-s { display: inline-block; width: .8em; height: 1.1em; margin: 0 .04em; vertical-align: -.16em; fill: #a9d0ff; }
 #mobile-day-bar { top: 78px; }
 
 #grid-body tr td[colspan]:only-child span, #mobile-slots-container h2 { display: inline-block; background: #1456a6; color: #fff; padding: 4px 12px; border-radius: 99px; font-size: 13px; }
@@ -106,10 +106,35 @@ header p, header p span#sync-status { color: #d6e6f8 !important; }
 .toast-amber { border-bottom-color: #fbbf24; }
 .toast-rose { border-bottom-color: #fb7185; }
 
-/* phone: calendar uses the whole screen */
+/* phone layout */
 header { padding-top: env(safe-area-inset-top, 0px); }
 @media (max-width: 767px) {
-  main { padding: 0 0 env(safe-area-inset-bottom, 0px); }
-  #mobile-day-bar { top: calc(78px + env(safe-area-inset-top, 0px)); border-radius: 0; padding: 8px 12px 0; }
-  #mobile-slots-container { border-radius: 0; padding-left: 12px; padding-right: 12px; }
+  main { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+
+  /* calendar: one rounded card, rows fade out under the day bar */
+  #mobile-day-bar { top: calc(78px + env(safe-area-inset-top, 0px)); padding: 10px 0 0; border: 1px solid rgb(var(--z800)); border-bottom: 0; border-radius: 22px 22px 0 0; }
+  #mobile-day-bar.stuck { border-radius: 0; border-top: 0; }
+  #mobile-day-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 22px; pointer-events: none;
+    background: linear-gradient(rgb(var(--s900)), rgb(var(--s900) / 0)); }
+  #mobile-day-strip { padding-left: 14px; padding-right: 14px; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent); }
+  #mobile-slots-container { padding: 0 12px 14px; border: 1px solid rgb(var(--z800)); border-top: 0; border-radius: 0 0 22px 22px;
+    margin-bottom: 50vh; /* room to scroll the last day up to the day bar */ }
+
+  /* admin panel: floating card, clear of the notch and home bar */
+  #admin-overlay { justify-content: center;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  #admin-overlay > div { border: 1px solid rgb(var(--z700)); border-radius: 22px; overflow: hidden; }
+  #admin-overlay button[onclick="closeAdminModal()"] { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: rgb(var(--s800)); border-radius: 12px; }
+
+  /* booking form scrolls instead of running off short screens */
+  #booking-modal > div { max-height: 100%; overflow-y: auto; }
+
+  /* iPhones zoom into any field with text under 16px */
+  input:not(#admin-pin-input), select, textarea { font-size: 16px !important; }
+  #booking-form span.absolute { font-size: 16px; }
 }
+
+/* no double-tap or rotate zoom; pinch zoom still works */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
