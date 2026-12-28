@@ -1,4 +1,4 @@
-const SITE = 'https://nikakutsia.github.io';
+const SITE = 'https://ibsu-music.ilovebatsxx.workers.dev/';
 const PIN = '171911';
 
 const b64 = (data) => btoa(String.fromCharCode(...new Uint8Array(data))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
