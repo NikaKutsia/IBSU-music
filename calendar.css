@@ -138,3 +138,6 @@ header { padding-top: env(safe-area-inset-top, 0px); }
 
 /* no double-tap or rotate zoom; pinch zoom still works */
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* room for two buttons on the right, title stays centered */
+@media (max-width: 479px) { header > div.flex > :first-child { max-width: calc(100% - 190px); } header h1 { font-size: 1rem; white-space: nowrap; } header img[alt="IBSU"] { display: none; } }
