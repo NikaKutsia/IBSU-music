@@ -22,7 +22,7 @@ const isConfigured = true;
 
         // Global State
         const wideScreen = window.matchMedia('(min-width: 768px)');
-        const HOURS = [13, 14, 15, 16, 17, 18, 19, 20, 21]; // 13:00-14:00 ... 21:00-22:00
+        const HOURS = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21]; // 12:00-13:00 ... 21:00-22:00
         const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
         const WEEKS = 3;
         const isGone = () => false; // started hours stay on the calendar as Closed
