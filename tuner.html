@@ -12,24 +12,34 @@ button.main{background:#1456a6;border-color:#1456a6;color:#fff;width:100%;paddin
 .row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0}.dim{color:var(--dim)}
 #note{font-size:96px;font-weight:800;line-height:1.1}#note.ok{color:#2f9e56}#needle{transform-origin:150px 160px;transition:transform .15s}
 #strings button{width:52px;height:52px;padding:0}#strings button.on{background:#1456a6;border-color:#74a9e8;color:#fff;transform:scale(1.12)}
+#presets button.on{background:#1456a6;border-color:#74a9e8;color:#fff}
 </style></head><body><header><a href="./">←</a>Tuner</header><main>
 <svg viewBox="0 0 300 175" width="100%" role="img" aria-label="Tuning needle"><g stroke="var(--dim)" stroke-width="3"><line x1="150" y1="22" x2="150" y2="36" transform="rotate(-60 150 160)"/><line x1="150" y1="22" x2="150" y2="30" transform="rotate(-50 150 160)"/><line x1="150" y1="22" x2="150" y2="30" transform="rotate(-40 150 160)"/><line x1="150" y1="22" x2="150" y2="36" transform="rotate(-30 150 160)"/><line x1="150" y1="22" x2="150" y2="30" transform="rotate(-20 150 160)"/><line x1="150" y1="22" x2="150" y2="30" transform="rotate(-10 150 160)"/><line x1="150" y1="22" x2="150" y2="36" transform="rotate(0 150 160)"/><line x1="150" y1="22" x2="150" y2="30" transform="rotate(10 150 160)"/><line x1="150" y1="22" x2="150" y2="30" transform="rotate(20 150 160)"/><line x1="150" y1="22" x2="150" y2="36" transform="rotate(30 150 160)"/><line x1="150" y1="22" x2="150" y2="30" transform="rotate(40 150 160)"/><line x1="150" y1="22" x2="150" y2="30" transform="rotate(50 150 160)"/><line x1="150" y1="22" x2="150" y2="36" transform="rotate(60 150 160)"/></g>
 <path d="M135 24 A137 137 0 0 1 165 24" fill="none" stroke="#2f9e56" stroke-width="10"/><g id="needle"><line x1="150" y1="160" x2="150" y2="34" stroke="#e0524f" stroke-width="5" stroke-linecap="round"/></g><circle cx="150" cy="160" r="11" fill="var(--text)"/></svg>
 <div id="note">–</div><p id="hint" class="dim">Pluck one string at a time</p>
+<div class="row" id="presets"><button data-p="guitar">Guitar</button><button data-p="bass">Bass</button></div>
 <div class="row" id="strings"></div><button class="main" id="mic">🎙️ Start tuning</button>
 </main><script>
 const $=(id)=>document.getElementById(id);
 let audio;
 const ctx=()=>{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();return audio};
 const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const STRINGS=[['E',40],['A',45],['D',50],['G',55],['B',59],['e',64]];
-STRINGS.forEach(([n,m])=>{const b=document.createElement('button');b.textContent=n;b.dataset.m=m;b.title='Hear this string';
+const PRESETS={guitar:[['E',40],['A',45],['D',50],['G',55],['B',59],['e',64]],bass:[['E',28],['A',33],['D',38],['G',43]]};
+function preset(name){
+  $('strings').innerHTML='';
+  PRESETS[name].forEach(([n,m])=>{const b=document.createElement('button');b.textContent=n;b.dataset.m=m;b.title='Hear this string';
   b.onclick=()=>{const a=ctx(),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=440*2**((m-69)/12);
     g.gain.setValueAtTime(0.6,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+2);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+2)};
   $('strings').append(b)});
+  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===name));
+  try{localStorage.setItem('ibsu_tuning',name)}catch(e){}
+}
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>preset(b.dataset.p));
+let saved='guitar';try{if(localStorage.getItem('ibsu_tuning')==='bass')saved='bass'}catch(e){}
+preset(saved);
 function pitch(d,rate){
   if(Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length)<0.01)return 0;
-  const size=d.length/2,max=Math.floor(rate/60),c=[];
+  const size=d.length/2,max=Math.floor(rate/35),c=[];
   for(let lag=0;lag<=max;lag++){let s=0,e=0;for(let i=0;i<size;i++){s+=d[i]*d[i+lag];e+=d[i]*d[i]+d[i+lag]*d[i+lag]}c[lag]=2*s/e}
   let lag=1;while(lag<max&&c[lag]>0)lag++;
   const top=Math.max(...c.slice(lag));if(!(top>0.6))return 0;
@@ -40,7 +50,7 @@ $('mic').onclick=async()=>{
   try{
     const a=ctx();
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const an=a.createAnalyser();an.fftSize=4096;a.createMediaStreamSource(stream).connect(an);
+    const an=a.createAnalyser();an.fftSize=8192;a.createMediaStreamSource(stream).connect(an);
     const d=new Float32Array(an.fftSize);$('mic').textContent='Listening…';$('mic').disabled=true;
     setInterval(()=>{an.getFloatTimeDomainData(d);const f=pitch(d,a.sampleRate);if(!f||f>1200)return;
       const m=69+12*Math.log2(f/440),near=Math.round(m),off=Math.round((m-near)*100),good=Math.abs(off)<=5;
