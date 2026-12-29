@@ -1,4 +1,4 @@
-const CACHE = 'ibsu-v23';
+const CACHE = 'ibsu-v24';
 const FIREBASE = 'https://www.gstatic.com/firebasejs/11.6.1/';
 const FILES = ['./', './index.html', './script.js', './styles.css', './tw.css', './calendar.css', './rules.html', './tuner.html', './metronome.html', './manifest.json',
   './logo-small.png', './ibsu-logo.png', './campus.jpg',
