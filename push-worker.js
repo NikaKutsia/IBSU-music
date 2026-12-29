@@ -1,5 +1,6 @@
-const SITE = 'https://nikakutsia.github.io/IBSU-music/';
+const SITE = 'https://nikakutsia.github.io';
 const PIN = '171911';
+const ORIGINS = [SITE]; // addresses allowed to use the alerts
 
 const b64 = (data) => btoa(String.fromCharCode(...new Uint8Array(data))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const text = (s) => new TextEncoder().encode(s);
