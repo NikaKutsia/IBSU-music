@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuner and metronome</title>
+<script>try{if(localStorage.getItem("ibsu_theme")==="light")document.documentElement.className="light"}catch(e){}</script>
+<style>
+:root{--bg:#071121;--card:#0c1b32;--text:#f4f4f5}html.light{--bg:#f1f4f9;--card:#fff;--text:#18181b}
+body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:16px}section{background:var(--card);border-radius:12px;padding:16px;margin:16px 0}
+button{background:#1456a6;color:#fff;border:0;border-radius:8px;padding:12px 24px;font:inherit;cursor:pointer}
+a{color:#5b9fe6}.big{font-size:64px;font-weight:700;margin:8px}meter,input{width:100%}
+</style></head><body><main>
+<p><a href="./">← Back to timetable</a></p>
+<section><h2>Tuner</h2><div class="big" id="note">–</div><meter id="cents" min="-50" max="50" low="-8" high="8" optimum="0" value="0"></meter><p id="hint">Play one string at a time</p><button id="mic">Start tuner</button></section>
+<section><h2>Metronome</h2><div class="big" id="bpm">100</div><input id="speed" type="range" min="40" max="220" value="100" aria-label="Beats per minute"><p><button id="beat">Start</button></p></section>
+</main><script>
+const $=(id)=>document.getElementById(id), NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+let audio, timer, next=0;
+const ctx=()=>{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();return audio};
+$('speed').oninput=()=>$('bpm').textContent=$('speed').value;
+$('beat').onclick=()=>{
+  if(timer){clearInterval(timer);timer=null;$('beat').textContent='Start';return}
+  const a=ctx();next=a.currentTime+0.05;$('beat').textContent='Stop';
+  timer=setInterval(()=>{while(next<a.currentTime+0.1){const o=a.createOscillator(),g=a.createGain();o.frequency.value=1000;
+    g.gain.setValueAtTime(0.5,next);g.gain.exponentialRampToValueAtTime(0.001,next+0.05);o.connect(g).connect(a.destination);o.start(next);o.stop(next+0.06);next+=60/$('speed').value}},25);
+};
+// autocorrelation pitch detection
+function pitch(d,rate){
+  if(Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length)<0.01)return 0;
+  const size=d.length/2, max=Math.floor(rate/60), c=[];
+  for(let lag=0;lag<=max;lag++){let s=0,e=0;for(let i=0;i<size;i++){s+=d[i]*d[i+lag];e+=d[i]*d[i]+d[i+lag]*d[i+lag]}c[lag]=2*s/e}
+  let lag=1;while(lag<max&&c[lag]>0)lag++;
+  const top=Math.max(...c.slice(lag));if(!(top>0.6))return 0;
+  while(lag<max&&c[lag]<top*0.9)lag++;while(lag<max&&c[lag+1]>c[lag])lag++;
+  const a=c[lag-1],b=c[lag],n=c[lag+1]??b;return rate/(lag+((a-n)/(2*(a-2*b+n))||0));
+}
+$('mic').onclick=async()=>{
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const a=ctx(),an=a.createAnalyser();an.fftSize=4096;a.createMediaStreamSource(stream).connect(an);
+    const d=new Float32Array(an.fftSize);$('mic').hidden=true;
+    setInterval(()=>{an.getFloatTimeDomainData(d);const f=pitch(d,a.sampleRate);if(!f||f>1200)return;
+      const m=69+12*Math.log2(f/440),near=Math.round(m),off=Math.round((m-near)*100);
+      $('note').textContent=NAMES[near%12]+(Math.floor(near/12)-1);$('cents').value=off;
+      $('hint').textContent=Math.abs(off)<=5?'In tune ✓':off<0?'Too low, tighten':'Too high, loosen'},120);
+  }catch(e){$('hint').textContent='Microphone not available. Allow it, or open this page in Chrome or Safari.'}
+};
+</script></body></html>

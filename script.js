@@ -69,11 +69,23 @@ const isConfigured = true;
             btn.disabled = true;
             btn.innerHTML = label;
         }
+        // "Live now" line: who has the room this hour (Tbilisi time)
+        function updateLive() {
+            const now = new Date(Date.now() + 4 * 3600000);
+            const date = now.toISOString().slice(0, 10), hour = now.getUTCHours();
+            const b = bookingsMap[formatSlotKey(date, hour)];
+            let end = hour + 1;
+            while (b && bookingsMap[formatSlotKey(date, end)]?.createdAt === b.createdAt) end++;
+            const open = HOURS.includes(hour);
+            document.getElementById('live').classList.toggle('playing', !!b && open);
+            document.getElementById('live-text').textContent = !open ? `Room hours: ${HOURS[0]}:00–${HOURS[HOURS.length - 1] + 1}:00`
+                : b ? `Live now: ${b.name} · until ${end}:00` : 'The room is free now';
+        }
         function personClass(b) {
             const key = String(b.contact || '').replace(/\D/g, '').slice(-9) || String(b.name || '').toLowerCase();
             let n = 0;
             for (const ch of key) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
-            return `person h${HUES[n % HUES.length]} ${b.status === 'pending' ? 'border-dashed' : ''}`;
+            return `person h${HUES.includes(b.hue) ? b.hue : HUES[n % HUES.length]} ${b.status === 'pending' ? 'border-dashed' : ''}`;
         }
         const MEMBER_PROFILE_KEY = 'ibsu_member_profile';
 
@@ -494,6 +506,9 @@ const isConfigured = true;
             document.getElementById('booking-hour').value = hour;
             document.getElementById('modal-slot-subtitle').textContent = (d => `${WEEKDAYS[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`)(new Date(`${dateKey}T00:00:00`));
             document.getElementById('booking-form').reset();
+            const style = JSON.parse(load('ibsu_style') || '{}');
+            document.getElementById('req-emoji').value = style.emoji || '';
+            document.getElementById('req-hue').value = style.hue || '';
             document.getElementById('req-hours').innerHTML = [1, 2, 3].filter(n => HOURS.includes(hour + n - 1)).map((n) => {
                 const taken = Array.from({ length: n }, (_, i) => bookingsMap[formatSlotKey(dateKey, hour + i)]).some(Boolean);
                 return `<option value="${n}" ${taken ? 'data-taken' : ''}>${n} hour${n > 1 ? 's' : ''} (${pad(hour)}:00–${pad(hour + n)}:00)</option>`;
@@ -571,11 +586,15 @@ const isConfigured = true;
 
             const slotKey = formatSlotKey(date, hour);
 
+            const emoji = document.getElementById('req-emoji').value;
+            const hue = document.getElementById('req-hue').value;
+            save('ibsu_style', JSON.stringify({ emoji, hue }));
             const payload = {
+                ...(hue && { hue: Number(hue) }),
                 slotKey,
                 date,
                 hour,
-                name,
+                name: emoji ? `${emoji} ${name}` : name,
                 contact,
                 status: 'approved',
                 createdAt: new Date().toISOString()
@@ -839,6 +858,7 @@ const isConfigured = true;
             box.querySelector('[data-close]').onclick = () => box.remove();
             document.body.appendChild(box);
             renderMine();
+            updateLive();
         };
 
         const canOpen = (b) => isMine(b) || (isAdminUnlocked && b.status !== 'blocked');

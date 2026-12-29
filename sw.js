@@ -1,6 +1,6 @@
-const CACHE = 'ibsu-v22';
+const CACHE = 'ibsu-v21';
 const FIREBASE = 'https://www.gstatic.com/firebasejs/11.6.1/';
-const FILES = ['./', './index.html', './script.js', './styles.css', './tw.css', './calendar.css', './rules.html', './manifest.json',
+const FILES = ['./', './index.html', './script.js', './styles.css', './tw.css', './calendar.css', './rules.html', './jam.html', './manifest.json',
   './logo-small.png', './ibsu-logo.png', './campus.jpg',
   'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f3ab.svg', 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f3bc.svg', 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f31e.svg', 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f31c.svg', 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f515.svg', 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f514.svg', 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/svgs/solid/bars-staggered.svg', 'https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap', 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f39b.svg',
   FIREBASE + 'firebase-app.js', FIREBASE + 'firebase-auth.js', FIREBASE + 'firebase-firestore.js'];
