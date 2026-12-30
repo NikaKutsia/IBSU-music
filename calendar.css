@@ -16,11 +16,11 @@ main .uppercase { text-transform: none; letter-spacing: 0; }
 #mobile-slots-container section { gap: 0; }
 #mobile-slots-container section button { border: 0; border-bottom: 1px solid rgb(var(--z800)); border-radius: 0; min-height: 52px; }
 #mobile-slots-container button.open-slot { background: transparent; color: rgb(var(--z100)); }
-#mobile-slots-container button.open-slot span { color: #3d8ae0; }
+#mobile-slots-container button.open-slot span { color: var(--blue); }
 #mobile-slots-container button.closed-slot { background: transparent; }
 #mobile-slots-container button.person { border-left: 4px solid rgb(255 255 255 / .55); border-radius: 3px; margin: 2px 0; }
 #mobile-day-strip button { width: 5.5rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; }
-#mobile-day-strip button.bg-emerald-500 { background: transparent; color: rgb(var(--z50)); border-bottom-color: #2a78d0; }
+#mobile-day-strip button.bg-emerald-500 { background: transparent; color: rgb(var(--z50)); border-bottom-color: var(--blue); }
 /* status dot colors */
 #sync-dot.bg-amber-400 { background: #fbbf24; }
 #sync-dot.bg-emerald-400 { background: #34d399; }
@@ -34,36 +34,36 @@ header > div > :last-child { position: absolute; right: 16px; top: 50%; transfor
 @media (min-width: 1024px) { header > div.flex > :last-child { right: 32px; } }
 
 /* ---- music room character ---- */
-header { background: #1456a6 !important; border: 0; }
+header { background: var(--blue) !important; border: 0; }
 header::after { content: ""; display: block; height: 14px; /* piano keys */
   background:
     repeating-linear-gradient(90deg, transparent 0 14px, #111 14px 24px, transparent 24px 38px, #111 38px 48px, transparent 48px 76px, #111 76px 86px, transparent 86px 100px, #111 100px 110px, transparent 110px 124px, #111 124px 134px, transparent 134px 152px) top / 100% 9px no-repeat,
     repeating-linear-gradient(90deg, #f4f4f0 0 18px, #8b8f98 18px 19px); }
 header h1 { font-size: 1.35rem; color: #fff; }
-header p, header p span { color: #d6e6f8; }
+header p, header p span { color: #fff; }
 header #menu-btn { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .35); color: #fff; }
-header .note-s { display: inline-block; width: .8em; height: 1.1em; margin: 0 .04em; vertical-align: -.16em; fill: #a9d0ff; }
+header .note-s { display: inline-block; width: .8em; height: 1.1em; margin: 0 .04em; vertical-align: -.16em; fill: var(--blue); }
 #mobile-day-bar { top: 78px; }
 
-#grid-body tr td[colspan]:only-child span, #mobile-slots-container h2 { display: inline-block; background: #1456a6; color: #fff; padding: 4px 12px; border-radius: 99px; font-size: 13px; }
+#grid-body tr td[colspan]:only-child span, #mobile-slots-container h2 { display: inline-block; background: var(--blue); color: #fff; padding: 4px 12px; border-radius: 99px; font-size: 13px; }
 #mobile-slots-container h2 { margin-top: 18px; }
 #mobile-slots-container h3 { font-size: 1.2rem; }
 #grid-body button.person, #mobile-slots-container button.person { border-radius: 10px; border-left: 0; border-bottom: 3px solid rgb(0 0 0 / .28); }
 #grid-body button.person { text-align: center; }
-#mobile-day-strip button.bg-emerald-500 { background: #1456a6; color: #fff; border-radius: 12px; border-bottom-color: transparent; }
+#mobile-day-strip button.bg-emerald-500 { background: var(--blue); color: #fff; border-radius: 12px; border-bottom-color: transparent; }
 
 /* cheerful (not neon) booking colors */
 .person.h0{background:#e0524f} .person.h28{background:#e8772e} .person.h50{background:#c98a0c} .person.h85{background:#6a9f2f}
-.person.h140{background:#2f9e56} .person.h172{background:#0f9488} .person.h195{background:#a06a4d} .person.h215{background:#607d8b}
+.person.h140{background:#2f9e56} .person.h172{background:#0f9488} .person.h195{background:#a06a4d} .person.h215{background:var(--blue)}
 .person.h240{background:#8a8a22} .person.h270{background:#8a5cc7} .person.h300{background:#b04f9e} .person.h330{background:#dc4c80}
 
 /* free times just say Open */
-#grid-body button.open-slot { background: transparent; border: 0; color: #5b9fe6; font-size: 14px; }
-html.light #grid-body button.open-slot { color: #1456a6; }
-#grid-body button.open-slot:hover, #grid-body button.open-slot:focus-visible { background: #1456a6; color: #fff; }
+#grid-body button.open-slot { background: transparent; border: 0; color: var(--blue); font-size: 14px; }
+html.light #grid-body button.open-slot { color: var(--blue); }
+#grid-body button.open-slot:hover, #grid-body button.open-slot:focus-visible { background: var(--blue); color: #fff; }
 
 /* dropdown menu: same blue as the header */
-#menu { background: #1456a6; border-color: rgb(255 255 255 / .35); }
+#menu { background: var(--blue); border-color: rgb(255 255 255 / .35); }
 #menu > *:hover { background: rgb(255 255 255 / .16); }
 
 /* campus photo behind a solid calendar */
@@ -86,12 +86,12 @@ body, body * { font-family: "Noto Sans Georgian", system-ui, sans-serif !importa
 
 /* header text stays light in both themes */
 header h1 { color: #fff !important; }
-header p, header p span#sync-status { color: #d6e6f8 !important; }
+header p, header p span#sync-status { color: #fff !important; }
 
 /* phone: separate day cards and roomier time slots */
 #mobile-day-strip { gap: 10px; padding: 4px 0 8px; }
 #mobile-day-strip button { width: 6rem; padding: 12px 0; border-radius: 16px; border: 1px solid rgb(var(--z700)); border-bottom-width: 4px; background: rgb(var(--s800)); }
-#mobile-day-strip button.bg-emerald-500 { background: #1456a6; border-color: #5b9fe6; border-radius: 16px; }
+#mobile-day-strip button.bg-emerald-500 { background: var(--blue); border-color: var(--blue); border-radius: 16px; }
 #mobile-slots-container section { gap: 10px; }
 #mobile-slots-container section button { min-height: 60px; border-radius: 12px; padding-left: 14px; padding-right: 14px; }
 #mobile-slots-container section button.open-slot { border: 1px solid rgb(var(--z700)); background: rgb(var(--s850)); }
@@ -100,7 +100,7 @@ header p, header p span#sync-status { color: #d6e6f8 !important; }
 
 /* pop-up messages */
 #toast-container { left: 50%; right: auto; transform: translateX(-50%); width: calc(100% - 32px); max-width: 360px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
-.toast { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #1456a6; color: #fff; font-size: 14px; border-bottom: 4px solid #5b9fe6; }
+.toast { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: var(--blue); color: #fff; font-size: 14px; border-bottom: 4px solid var(--blue); }
 .toast img { width: 22px; height: 22px; flex-shrink: 0; }
 .toast-amber { border-bottom-color: #fbbf24; }
 .toast-rose { border-bottom-color: #fb7185; }
@@ -157,7 +157,7 @@ body::before { display: none !important; }
 #hero { min-height: calc(100vh - var(--head, 78px)); min-height: calc(100lvh - var(--head, 78px) + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; display: flex; align-items: flex-end; padding: 32px max(20px, calc((100% - 1216px) / 2));
   background: linear-gradient(rgb(7 17 33 / .1), rgb(7 17 33 / .85)), url("./campus.jpg") center / cover; }
 #hero h2 { margin: 0 0 22px; color: #fff; font-size: clamp(2.25rem, 7vw, 4.5rem); line-height: 1.08; font-weight: 800; text-transform: uppercase; }
-#hero a { display: inline-block; background: #fff; color: #0f447f; font-weight: 800; padding: 15px 28px; border-radius: 99px; text-transform: uppercase; font-size: 14px; margin: 0 8px 8px 0; }
+#hero a { display: inline-block; background: #fff; color: var(--blue); font-weight: 800; padding: 15px 28px; border-radius: 99px; text-transform: uppercase; font-size: 14px; margin: 0 8px 8px 0; }
 /* keep the buttons above the browser toolbar */
 #hero { padding-bottom: calc(32px + 100lvh - 100svh + env(safe-area-inset-bottom, 0px)); }
 #book { scroll-margin-top: 80px; }
@@ -180,7 +180,7 @@ button.rounded-xl, button.rounded-lg, header > div > :last-child > a, header > d
 
 /* gig-poster slogan */
 #hero h2, #hero h2 span { font-family: "Oswald", "Arial Narrow", sans-serif !important; font-size: clamp(3.25rem, 13vw, 7rem); line-height: 1.12; }
-#hero h2 span { color: #5b9fe6; }
+#hero h2 span { color: var(--blue); }
 
 /* banner fades into the black page */
 #hero { background-image: linear-gradient(rgb(0 0 0 / .05) 40%, rgb(0 0 0 / .75) 75%, #000), url("./campus.jpg"); }
@@ -193,16 +193,16 @@ button.rounded-xl, button.rounded-lg, header > div > :last-child > a, header > d
 #hero h2, #hero h2 span { font-size: clamp(2.75rem, min(13vw, 10svh), 7rem); }
 
 /* blocked time is solid blue; a blocked day shows the reason in big letters */
-#grid-body button.closed-slot.blocked, #mobile-slots-container section button.closed-slot.blocked { background: #1456a6; color: #fff; border: 0; }
+#grid-body button.closed-slot.blocked, #mobile-slots-container section button.closed-slot.blocked { background: var(--blue); color: #fff; border: 0; }
 #mobile-slots-container section button.blocked-day { aspect-ratio: 1; flex-direction: column; justify-content: center; gap: 12px; text-align: center; padding: 20px; }
 #mobile-slots-container section button.blocked-day .why { font-size: clamp(1.75rem, 9vw, 3rem); line-height: 1.15; font-weight: 800; overflow-wrap: anywhere; }
 #grid-body button.closed-slot.blocked-day { height: 120px; }
 #grid-body button.closed-slot.blocked-day .why { font-size: 2rem; font-weight: 800; }
 
 /* arrow from a blocked day to the nearest free one */
-#mobile-slots-container section button.go-next, #grid-body td button.go-next { width: 52px; height: 52px; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 99px; background: #fff; color: #000; font-size: 28px; font-weight: 700; line-height: 1; cursor: pointer; }
-#mobile-slots-container section button.go-next { justify-self: center; position: relative; z-index: 1; margin-top: -82px; margin-bottom: 20px; }
-#grid-body td button.go-next { position: absolute; right: 16px; top: calc(50% - 26px); }
+#mobile-slots-container section button.go-next, #grid-body td button.go-next { width: auto; height: 44px; min-height: 0; padding: 0 22px; margin: 0; border: 0; border-radius: 99px; background: #000; color: #fff; font-size: 14px; font-weight: 800; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+#mobile-slots-container section button.go-next { justify-self: center; position: relative; z-index: 1; margin-top: -74px; margin-bottom: 20px; }
+#grid-body td button.go-next { position: absolute; right: 16px; top: calc(50% - 22px); }
 
 /* live now + equalizer: takes over the gap under the banner, so nothing gets taller */
 #hero { margin-bottom: 0; }
@@ -210,8 +210,8 @@ button.rounded-xl, button.rounded-lg, header > div > :last-child > a, header > d
 #book { padding-top: 0; scroll-margin-top: calc(var(--head, 78px) + 56px); }
 #live-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eq { display: none; }
-#live.playing .eq { display: flex; flex-shrink: 0; align-items: center; gap: 3px; height: 24px; }
-.eq i { width: 3px; height: 100%; border-radius: 99px; background: linear-gradient(#bcd9ff, #3d8ae0, #bcd9ff); box-shadow: 0 0 8px rgb(61 138 224 / .7); transform: scaleY(.2); animation: eq .55s ease-in-out infinite alternate; }
+#live.playing .eq { display: flex; flex-shrink: 0; align-items: flex-end; gap: 2px; height: 18px; }
+.eq i { width: 4px; height: 100%; border-radius: 2px; background: var(--blue); transform: scaleY(.25); transform-origin: bottom; animation: eq .55s ease-in-out infinite alternate; }
 .eq i:nth-child(1) { animation-duration: .7s; }
 .eq i:nth-child(2) { animation-duration: .45s; animation-delay: -.3s; }
 .eq i:nth-child(3) { animation-duration: .6s; animation-delay: -.5s; }
