@@ -201,7 +201,7 @@ const isConfigured = true;
             }
         }
 
-        const alertsOn = () => load('ibsu_alerts') === '1' && 'Notification' in window && Notification.permission === 'granted';
+        const alertsOn = () => 'Notification' in window && Notification.permission === 'granted';
         const swReady = 'serviceWorker' in navigator ? navigator.serviceWorker.register('./sw.js').catch(() => null) : Promise.resolve(null);
 
         async function triggerBrowserNotification(req) {
@@ -213,10 +213,6 @@ const isConfigured = true;
                 if (reg) await reg.showNotification(title, options); // required on Android
                 else new Notification(title, options);
             } catch (e) { console.warn(e); }
-        }
-
-        function updateAlertLabel() {
-            document.getElementById('notify-icon').src = alertsOn() ? 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f514.svg' : 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f515.svg';
         }
 
         async function subscribePush() {
@@ -261,52 +257,23 @@ const isConfigured = true;
             if (!res.ok) throw new Error('Worker refused: ' + res.status);
         }
 
-        window.toggleAlerts = async function() {
-            if (!('Notification' in window)) {
-                showToast('This browser can’t show alerts. Use Chrome, or on iPhone add the site to the Home Screen.', 'rose');
-                return;
-            }
+        // Admin phones only: ask for permission (must start from a tap), then register for push
+        async function enableAlerts() {
+            if (!('Notification' in window)) return;
             try {
-                if (alertsOn()) {
-                    save('ibsu_alerts', '0');
-                    const sub = await (await swReady)?.pushManager?.getSubscription();
-                    await sub?.unsubscribe();
-                } else if (!isAdminUnlocked) {
-                    showToast('Log in as admin first.', 'amber');
-                } else if (await Notification.requestPermission() === 'granted') {
-                    if (PUSH_URL) await registerPush();
-                    save('ibsu_alerts', '1');
-                    showToast('Alerts on.', 'emerald');
-                } else {
-                    showToast('Notifications are blocked in browser settings.', 'amber');
-                }
+                if (await Notification.requestPermission() === 'granted' && PUSH_URL) await registerPush();
             } catch (e) {
                 showToast('Alerts failed: ' + e.message, 'rose');
             }
-            updateAlertLabel();
-        };
-
-        window.toggleTheme = function() {
-            const light = !document.documentElement.classList.contains('light');
-            document.documentElement.className = light ? 'light' : 'dark';
-            save('ibsu_theme', light ? 'light' : 'dark');
-            updateThemeIcon();
-        };
-        function updateThemeIcon() {
-            document.getElementById('theme-icon').src = document.documentElement.classList.contains('light') ? 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f31c.svg' : 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f31e.svg';
         }
 
         // Toast Helper
         function showToast(message, color = 'emerald') {
             const container = document.getElementById('toast-container');
-            const icons = { emerald: '1f3b5', amber: '26a0', rose: '1f507' };
             const el = document.createElement('div');
             el.className = `toast toast-${color} pointer-events-auto transition-all duration-300`;
             el.setAttribute('role', 'status');
-            const icon = new Image();
-            icon.src = `https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/${icons[color] || icons.emerald}.svg`;
-            icon.alt = '';
-            el.append(icon, message);
+            el.append(message);
             container.appendChild(el);
             setTimeout(() => {
                 el.style.opacity = '0';
@@ -578,9 +545,6 @@ const isConfigured = true;
                        const date = document.getElementById('booking-date').value;
             const hour = Number(document.getElementById('booking-hour').value);
             const name = document.getElementById('req-name').value.trim();
-            pushReady = canPush() && Notification.permission !== 'denied'
-                ? Notification.requestPermission().then(p => p === 'granted' ? subscribePush() : null).catch(() => null)
-                : null;
             const digits = document.getElementById('req-contact').value.replace(/\D/g, '');
             const contact = digits ? `+995 ${digits}` : '';
                         saveMemberProfile(name, contact);
@@ -885,6 +849,7 @@ const isConfigured = true;
         window.openAdminModal = function() {
             document.getElementById('admin-overlay').classList.remove('hidden');
             if (isAdminUnlocked) {
+                if ('Notification' in window && Notification.permission === 'default') enableAlerts();
                 document.getElementById('admin-pin-screen').classList.add('hidden');
                 document.getElementById('admin-content').classList.remove('hidden');
                 renderAdminList();
@@ -906,6 +871,7 @@ const isConfigured = true;
             if (val === ADMIN_PIN) {
                 isAdminUnlocked = true;
                 save('ibsu_admin', '1');
+                enableAlerts(); // first login: the phone asks to allow notifications
             renderAll();
                 document.getElementById('admin-pin-screen').classList.add('hidden');
                 document.getElementById('admin-content').classList.remove('hidden');
@@ -971,7 +937,7 @@ const isConfigured = true;
             const open = new Set([...list.querySelectorAll('[data-open]')].map(x => x.dataset.id));
             const sorted = [...people].sort((a, b) => a[1].latest.name.localeCompare(b[1].latest.name));
             list.innerHTML = sorted.length ? sorted.map(([id, p]) => `<div data-id="${id}" class="${card}" ${open.has(id) ? 'data-open' : ''}>
-                <div class="flex justify-between gap-3 text-sm font-bold text-zinc-50"><span class="min-w-0 truncate">${esc(p.latest.name)}</span><span class="shrink-0 text-emerald-400">${p.items.some(x => x.noShow) ? `<span class="text-rose-400 mr-2">⚠ ${p.items.filter(x => x.noShow).length}</span>` : ''}${p.items.length}</span></div>
+                <div class="flex justify-between gap-3 text-sm font-bold text-zinc-50"><span class="min-w-0 truncate">${esc(p.latest.name)}</span><span class="shrink-0 text-emerald-400">${p.items.some(x => x.noShow) ? `<span class="text-rose-400 mr-2">${p.items.filter(x => x.noShow).length} no-show</span>` : ''}${p.items.length}</span></div>
                 <button type="button" aria-label="Show bookings" onclick="const c = this.parentElement; c.toggleAttribute('data-open'); this.nextElementSibling.classList.toggle('hidden'); this.textContent = c.hasAttribute('data-open') ? '▴' : '▾'" class="mt-1 px-2 -ml-2 text-lg leading-6 text-zinc-400 cursor-pointer">${open.has(id) ? '▴' : '▾'}</button>
                 <div class="pt-2 space-y-1 text-xs text-zinc-300 ${open.has(id) ? '' : 'hidden'}"><div class="text-zinc-500">${esc(p.latest.contact)}</div>${p.items.slice().reverse().map(b => `<div class="flex justify-between items-center gap-2 py-0.5"><span>${when(b)}</span>${hasStarted(b.date, b.hour) ? `<button onclick="toggleNoShow('${b.slotKey}')" class="shrink-0 px-2 py-1 rounded-md border cursor-pointer ${b.noShow ? 'bg-rose-600 text-white border-rose-500' : 'border-zinc-700 text-zinc-400'}">No-show</button>` : ''}</div>`).join('')}</div>
             </div>`).join('') : empty('No bookings yet.');
@@ -1002,8 +968,6 @@ const isConfigured = true;
 
         // Start App
         wideScreen.addEventListener('change', () => renderAll());
-        updateThemeIcon();
-        updateAlertLabel();
         // Phones can silently replace their push address, so send the current one on each visit
         if (isAdminUnlocked && canPush() && alertsOn()) registerPush().catch(console.warn);
         initFirebase();

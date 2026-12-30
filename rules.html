@@ -2,39 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Room rules · IBSU Music Club</title>
 <link rel="icon" href="./ibsu-logo.png">
-<script>try{if(localStorage.getItem("ibsu_theme")==="light")document.documentElement.className="light"}catch(e){}</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;700;800&display=swap">
 <style>
-:root{--bg:#071121;--card:#0c1b32;--line:#24406a;--text:#f4f4f5;--green:#74a9e8}
-html.light{--bg:#f1f4f9;--card:#fff;--line:#dae3f0;--text:#0c1b32;--green:#0f53a3}
+:root{--bg:#071121;--card:#0c1b32;--line:#24406a;--text:#f4f4f5;--dim:#a9c8ee}
+html.light{--bg:#f1f4f9;--card:#fff;--line:#cdd9ea;--text:#0c1b32;--dim:#45597a}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Noto Sans Georgian",system-ui,sans-serif}
-main{max-width:640px;margin:auto;padding:20px 16px 48px}
-section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 20px;margin-bottom:16px}
-li{margin:12px 0}
-a{color:var(--green);font-weight:600}
+header{padding:calc(20px + env(safe-area-inset-top,0px)) 20px 44px;color:#fff;background:linear-gradient(rgb(7 17 33/.35),rgb(7 17 33/.9)),url("./campus.jpg") center/cover}
+header div,main{max-width:720px;margin:auto}
+header a{color:#fff;font-weight:700;text-underline-offset:4px}
+h1{margin:64px 0 0;font-size:clamp(2.5rem,11vw,4.5rem);line-height:1;text-transform:uppercase;font-weight:800}
+.keys{height:14px;background:repeating-linear-gradient(90deg,transparent 0 14px,#111 14px 24px,transparent 24px 38px,#111 38px 48px,transparent 48px 76px,#111 76px 86px,transparent 86px 100px,#111 100px 110px,transparent 110px 124px,#111 124px 134px,transparent 134px 152px) top/100% 9px no-repeat,repeating-linear-gradient(90deg,#f4f4f0 0 18px,#8b8f98 18px 19px)}
+main{padding:28px 16px calc(48px + env(safe-area-inset-bottom,0px))}
+ol{list-style:none;margin:0;padding:0;counter-reset:r;display:grid;gap:14px}
+li{counter-increment:r;display:flex;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+li::before{content:counter(r,decimal-leading-zero);font-size:2rem;font-weight:800;line-height:1;color:#3d8ae0}
+h2{margin:0 0 4px;font-size:1.05rem}
+p{margin:0;color:var(--dim)}
 </style>
 </head>
 <body>
+<header><div><a href="./">← Back to timetable</a><h1>Room<br>rules</h1></div></header>
+<div class="keys"></div>
 <main>
-<p><a href="./">← Back to timetable</a></p>
-<h1>Room guidelines</h1>
-<section><ol>
-<li>When your time starts, text/call the manager to get the key. if it's your first time, you will be supervised.</li>
-<li>In the time you booked you have the room to yourself and you are responsible for everything that happens in it during that time. Do NOT mess around with equipment if you don’t know what you’re doing.</li>
-<li>Anyone can come into the room but ONLY with permission from you. It’s also on you to supervise them. Do not let anyone in who you are not willing to take responsibility for.</li>
-<li> When your booking is done, hand the key back to whoever you took it from or notify the manager that you 
-    will stay for a bit, assuming nobody else has it booked. In the second case you can’t gatekeep the room AND responsibility is still on you.</li>
-<li>Do NOT leave the room in a mess. Clean up after yourself, make sure you turned everything off and take all your stuff.</li>
-<li>Contact the manager for assistance if you need any.</li>
-</ol></section>
-<h2>Contact</h2>
-<section>
-<p>Phone: <a href="tel:+995599055749">+995 599 055 749</a></p>
-<p>Instagram: <a href="https://www.instagram.com/nkutsia.mp3/" target="_blank" rel="noopener">nkutsia.mp3</a></p>
-</section>
+<ol>
+<li><div><h2>Get the key</h2><p>When your time starts, text or call the manager to get the key. If it’s your first time, you will be supervised.</p></div></li>
+<li><div><h2>The room is yours</h2><p>In the time you booked you have the room to yourself and you are responsible for everything that happens in it during that time. Do NOT mess around with equipment if you don’t know what you’re doing.</p></div></li>
+<li><div><h2>Guests</h2><p>Anyone can come into the room but ONLY with permission from you. It’s also on you to supervise them. Do not let anyone in who you are not willing to take responsibility for.</p></div></li>
+<li><div><h2>Hand back the key</h2><p>When your booking is done, hand the key back to whoever you took it from, or notify the manager that you will stay for a bit, assuming nobody else has it booked. In the second case you can’t gatekeep the room AND responsibility is still on you.</p></div></li>
+<li><div><h2>Leave it clean</h2><p>Do NOT leave the room in a mess. Clean up after yourself, make sure you turned everything off and take all your stuff.</p></div></li>
+<li><div><h2>Need help?</h2><p>Contact the manager for assistance if you need any.</p></div></li>
+</ol>
 </main>
 </body>
 </html>

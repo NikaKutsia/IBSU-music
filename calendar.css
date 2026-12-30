@@ -64,7 +64,6 @@ html.light #grid-body button.open-slot { color: #1456a6; }
 
 /* dropdown menu: same blue as the header */
 #menu { background: #1456a6; border-color: rgb(255 255 255 / .35); }
-#menu > * { color: #fff; }
 #menu > *:hover { background: rgb(255 255 255 / .16); }
 
 /* campus photo behind a solid calendar */
@@ -141,7 +140,7 @@ header { padding-top: env(safe-area-inset-top, 0px); }
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* room for two buttons on the right, title stays centered */
-@media (max-width: 479px) { header > div.flex > :first-child { max-width: calc(100% - 190px); } header h1 { font-size: 1rem; white-space: nowrap; } header img[alt="IBSU"] { display: none; } }
+@media (max-width: 479px) { header > div.flex { justify-content: flex-start; } header > div.flex > :first-child { max-width: calc(100% - 144px); } header h1 { font-size: 1rem; white-space: nowrap; } header img[alt="IBSU"] { display: none; } }
 
 /* phone: swipe sideways between days */
 #mobile-slots-container { position: relative; display: flex; gap: 24px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 0 12px; scrollbar-width: none; align-items: flex-start; }
@@ -162,3 +161,6 @@ body::before { display: none !important; }
 /* keep the buttons above the browser toolbar */
 #hero { padding-bottom: calc(32px + 100lvh - 100svh + env(safe-area-inset-bottom, 0px)); }
 #book { scroll-margin-top: 80px; }
+
+/* footer: plain underlined text */
+#foot a, #foot button { text-decoration: underline; text-underline-offset: 4px; }
