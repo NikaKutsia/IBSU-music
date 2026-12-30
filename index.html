@@ -28,8 +28,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css?v=60">
     <link rel="stylesheet" href="./tw.css?v=34">
-    <link rel="stylesheet" href="./calendar.css?v=24">
+    <link rel="stylesheet" href="./calendar.css?v=25">
 <style>.is-offline .open-slot{filter:grayscale(1);opacity:.45;pointer-events:none}</style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap">
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
     <!-- Top Navigation Header -->
@@ -64,7 +65,7 @@
     <!-- Main Content -->
     <section id="hero">
         <div>
-            <h2>Book it.<br>Go wild.<br>FOMO is a MOFO.</h2>
+            <h2>Book it.<br>Go <span>wild.</span><br>FOMO is a MOFO.</h2>
             <a href="#book">Book the room</a>
             <a href="./rules.html">Rules</a>
         </div>
@@ -254,7 +255,7 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=50"></script>
+    <script type="module" src="./script.js?v=51"></script>
     <script>
     // "Book the room": jump to the earliest day that still has a free time
     (() => {

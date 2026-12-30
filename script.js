@@ -421,6 +421,8 @@ const isConfigured = true;
                 const chip = document.createElement('button');
                 chip.dataset.day = dateKey;
                 chip.innerHTML = `<div class="text-[10px] opacity-80">${date}</div><div class="text-sm font-bold">${day}</div>`;
+                const free = HOURS.filter(h => !hasStarted(dateKey, h) && !bookingsMap[formatSlotKey(dateKey, h)]).length;
+                chip.insertAdjacentHTML('beforeend', `<div class="free">${free ? free + ' free' : 'Full'}</div>`);
                 if (newWeek && index) chip.style.marginLeft = '1.75rem';
                 chip.onclick = () => {
                     const target = list.querySelector(`section[data-day="${dateKey}"]`);
@@ -437,13 +439,12 @@ const isConfigured = true;
                 HOURS.forEach((h) => {
                     if (isGone(dateKey, h) || continuesBlock(dateKey, h)) return;
                     const booking = bookingsMap[formatSlotKey(dateKey, h)];
+                    if (!booking && hasStarted(dateKey, h)) return; // past free hours are hidden on phones
                     const btn = document.createElement('button');
                     btn.className = 'w-full px-4 py-3.5 rounded-xl border flex items-center justify-between cursor-pointer ';
                     const time = `<div class="font-semibold text-sm text-left">${formatHourRange(h)}</div>`;
 
-                    if (!booking && hasStarted(dateKey, h)) {
-                        closeSlot(btn, time); btn.setAttribute('aria-label', 'Closed');
-                    } else if (!booking) {
+                    if (!booking) {
                         btn.className += 'open-slot';
                         btn.innerHTML = `${time}<span class="text-sm font-semibold">Open</span>`;
                         btn.onclick = () => openBookingModal(dateKey, h);
@@ -461,6 +462,7 @@ const isConfigured = true;
                     }
                     section.appendChild(btn);
                 });
+                if (!section.querySelector('button')) section.insertAdjacentHTML('beforeend', '<p class="text-sm text-zinc-400">No more times today.</p>');
                 list.appendChild(section);
             });
 
