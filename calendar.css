@@ -225,3 +225,9 @@ header h1[aria-label] { font-size: 1.75rem; line-height: 1.2; }
 /* wider screens: the name itself sits dead centre, the dot hangs off its right */
 @media (min-width: 640px) { header h1 + #sync-dot { position: absolute; left: calc(100% + 10px); top: calc(50% - 5px); } header h1 { position: relative; } header div:has(> h1) { position: relative; } }
 @media (max-width: 639px) { header > div.flex { justify-content: flex-start; } }
+/* phone: the banner stops a little short, so the live line is fully in view on opening.
+   The extra height below it keeps the calendar off the first screen. */
+@media (max-width: 767px) {
+  #hero { min-height: calc(100vh - var(--head, 78px) - 64px); min-height: calc(100svh - var(--head, 78px) - 64px); }
+  #live { box-sizing: border-box; height: calc(100lvh - 100svh + 104px); align-items: flex-start; padding-top: 18px; }
+}
