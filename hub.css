@@ -1,0 +1,11 @@
+/* front page: big photo, big type, calendar one tap away */
+html { scroll-behavior: smooth; }
+body { background-image: none !important; }
+body::before { display: none !important; }
+#hero { min-height: 72vh; display: flex; align-items: flex-end; padding: 32px max(20px, calc((100% - 1216px) / 2));
+  background: linear-gradient(rgb(7 17 33 / .15), rgb(7 17 33 / .88)), url("./campus.jpg") center / cover; }
+#hero p { margin: 0 0 8px; color: #d6e6f8; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 13px; }
+#hero h2 { margin: 0 0 22px; color: #fff; font-size: clamp(2.25rem, 7vw, 4.5rem); line-height: 1.08; font-weight: 800; text-transform: uppercase; }
+#hero a { display: inline-block; background: #fff; color: #0f447f; font-weight: 800; padding: 15px 28px; border-radius: 99px; text-transform: uppercase; font-size: 14px; }
+#book { scroll-margin-top: 80px; }
+#hero a { margin: 0 8px 8px 0; }

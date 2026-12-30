@@ -412,8 +412,7 @@ const isConfigured = true;
         }
 
         // Mobile Day-Picker & Slot View
-        // Phone view: every day in one list, with a day bar that follows the scroll
-        const stickyOffset = () => document.querySelector("header").offsetHeight + document.getElementById('mobile-day-bar').offsetHeight;
+        // Phone view: one day per page, swiped sideways; the day bar follows
 
         function setActiveDay(key) {
             const strip = document.getElementById('mobile-day-strip');
@@ -428,10 +427,13 @@ const isConfigured = true;
         window.addEventListener('scroll', () => {
             const bar = document.getElementById('mobile-day-bar'); // squares its top corners once pinned under the header
             bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= document.querySelector('header').offsetHeight + 1);
-            const sections = [...document.querySelectorAll('#mobile-slots-container section')];
-            if (!sections.length || !sections[0].offsetParent) return;
-            const current = sections.filter(x => x.getBoundingClientRect().top <= stickyOffset() + 24).pop() || sections[0];
-            if (current.dataset.day !== selectedMobileDateKey) setActiveDay(current.dataset.day);
+        }, { passive: true });
+
+        const dayLeft = (list, section) => section.offsetLeft - list.firstElementChild.offsetLeft;
+        document.getElementById('mobile-slots-container').addEventListener('scroll', (e) => {
+            const list = e.target;
+            const current = [...list.children].find(x => Math.abs(dayLeft(list, x) - list.scrollLeft) < list.clientWidth / 2);
+            if (current && current.dataset.day !== selectedMobileDateKey) setActiveDay(current.dataset.day);
         }, { passive: true });
 
         function renderMobileView(dates) {
@@ -455,15 +457,15 @@ const isConfigured = true;
                 if (newWeek && index) chip.style.marginLeft = '1.75rem';
                 chip.onclick = () => {
                     const target = list.querySelector(`section[data-day="${dateKey}"]`);
-                    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - stickyOffset() - 8, behavior: 'smooth' });
+                    list.scrollTo({ left: dayLeft(list, target), behavior: 'smooth' });
                 };
                 strip.appendChild(chip);
 
-                if (newWeek) list.insertAdjacentHTML('beforeend', `<h2 class="pt-5 text-xs font-bold uppercase tracking-wider text-zinc-400">${weekTitle(dates, dateObj)}</h2>`);
                 const section = document.createElement('section');
                 section.dataset.day = dateKey;
                 section.className = 'grid grid-cols-1 gap-2.5';
-                section.innerHTML = `<h3 class="pt-2 text-base font-bold text-zinc-50">${date}, ${day}</h3>`;
+                const monday = dates.find(d => d >= new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() - (dateObj.getDay() + 6) % 7));
+                section.innerHTML = `<div><h2>${weekTitle(dates, monday)}</h2></div><h3 class="pt-2 text-base font-bold text-zinc-50">${date}, ${day}</h3>`;
 
                 HOURS.forEach((h) => {
                     if (isGone(dateKey, h) || continuesBlock(dateKey, h)) return;
@@ -496,7 +498,10 @@ const isConfigured = true;
             });
 
             strip.scrollLeft = scroll;
-            setActiveDay(selectedMobileDateKey);
+            const selected = list.querySelector(`section[data-day="${selectedMobileDateKey}"]`) || list.firstElementChild;
+            if (!selected) return;
+            list.scrollLeft = dayLeft(list, selected); // stay on the same day after a refresh
+            setActiveDay(selected.dataset.day);
         }
 
         // Rolling Calendar Navigation

@@ -29,7 +29,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css?v=26">
     <link rel="stylesheet" href="./tw.css?v=34">
-    <link rel="stylesheet" href="./calendar.css?v=14">
+    <link rel="stylesheet" href="./calendar.css?v=17">
 <style>.is-offline .open-slot{filter:grayscale(1);opacity:.45;pointer-events:none}</style>
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -60,10 +60,6 @@
                 <button onclick="openMine()" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer"><img src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f3ab.svg" alt="" class="w-5 h-5"><b class="font-medium">My bookings</b></button>
                 <a href="./tuner.html" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer"><span class="w-5 text-center">🎸</span><b class="font-medium">Tuner</b></a>
                 <a href="./metronome.html" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer"><span class="w-5 text-center">🥁</span><b class="font-medium">Metronome</b></a>
-                <a href="./rules.html" aria-label="Room rules and contacts" title="Rules and contacts" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer">
-                    <img src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f3bc.svg" alt="" class="w-5 h-5">
-                    <b class="font-medium">Rules</b>
-                </a>
                 <button onclick="toggleTheme()" aria-label="Switch light or dark mode" class="w-full h-11 px-3 flex items-center gap-3 rounded-lg text-sm font-medium text-zinc-200 hover:bg-studio-800 cursor-pointer">
                     <img id="theme-icon" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f31e.svg" alt="" class="w-5 h-5">
                     <b class="font-medium">Theme</b>
@@ -88,7 +84,15 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <section id="hero">
+        <div>
+            <h2>Book it.<br>Go wild.<br>FOMO is MOFO.</h2>
+            <a href="#book">Book the room</a>
+            <a href="./rules.html">Rules</a>
+        </div>
+    </section>
+
+    <main id="book" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
         <div id="live" class="flex items-center justify-center gap-3 text-sm font-bold text-zinc-50">
             <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="live-text"></span>
@@ -100,7 +104,7 @@
             <div id="mobile-day-bar" class="sticky top-16 z-20 bg-studio-950 py-2">
                 <div id="mobile-day-strip" class="relative flex gap-2 overflow-x-auto pb-1"></div>
             </div>
-            <div id="mobile-slots-container" class="space-y-2.5"></div>
+            <div id="mobile-slots-container"></div>
         </div>
 
         <!-- Desktop Full Rolling 30-Day Timetable Grid (Visible on >= md screens) -->
@@ -122,6 +126,12 @@
             </div>
         </div>
     </main>
+
+    <footer id="foot">
+        <a href="https://www.instagram.com/ibsu.music.room/" target="_blank" rel="noopener">Instagram</a>
+        <a href="tel:+995599055749">+995 599 055 749</a>
+        <a href="./rules.html">Rules</a>
+    </footer>
 
     <!-- Booking Request Modal -->
     <div id="booking-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
@@ -267,7 +277,7 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=46"></script>
+    <script type="module" src="./script.js?v=47"></script>
 <style>#menu-wrap:has(.bg-rose-500:not(.hidden)) #menu-btn::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:9px;background:#f43f5e}</style>
     <script>
         document.addEventListener('click', (e) => {
