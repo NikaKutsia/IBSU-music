@@ -29,7 +29,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css?v=26">
     <link rel="stylesheet" href="./tw.css?v=34">
-    <link rel="stylesheet" href="./calendar.css?v=19">
+    <link rel="stylesheet" href="./calendar.css?v=20">
 <style>.is-offline .open-slot{filter:grayscale(1);opacity:.45;pointer-events:none}</style>
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -86,7 +86,7 @@
     <!-- Main Content -->
     <section id="hero">
         <div>
-            <h2>Book it.<br>Go wild.<br>FOMO is a MOFO.</h2>
+            <h2>Book it.<br>Go wild.<br>FOMO is MOFO.</h2>
             <a href="#book">Book the room</a>
             <a href="./rules.html">Rules</a>
         </div>
@@ -317,6 +317,13 @@
             if (inBook !== (location.hash === '#book'))
                 history.replaceState(null, '', inBook ? '#book' : location.pathname + location.search);
         }, { passive: true });
+    })();
+    </script>
+    <script>
+    // real header height, so the banner fills the rest of the screen
+    (() => {
+        const head = document.querySelector('header');
+        new ResizeObserver(() => document.documentElement.style.setProperty('--head', head.offsetHeight + 'px')).observe(head);
     })();
     </script>
 </body>

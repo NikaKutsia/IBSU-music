@@ -155,8 +155,10 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adj
 html { scroll-behavior: smooth; }
 body { background-image: none !important; }
 body::before { display: none !important; }
-#hero { min-height: calc(100vh - 78px); min-height: calc(100svh - 78px - env(safe-area-inset-top, 0px)); box-sizing: border-box; display: flex; align-items: flex-end; padding: 32px max(20px, calc((100% - 1216px) / 2));
+#hero { min-height: calc(100vh - var(--head, 78px)); min-height: calc(100lvh - var(--head, 78px) + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; display: flex; align-items: flex-end; padding: 32px max(20px, calc((100% - 1216px) / 2));
   background: linear-gradient(rgb(7 17 33 / .1), rgb(7 17 33 / .85)), url("./campus.jpg") center / cover; }
 #hero h2 { margin: 0 0 22px; color: #fff; font-size: clamp(2.25rem, 7vw, 4.5rem); line-height: 1.08; font-weight: 800; text-transform: uppercase; }
 #hero a { display: inline-block; background: #fff; color: #0f447f; font-weight: 800; padding: 15px 28px; border-radius: 99px; text-transform: uppercase; font-size: 14px; margin: 0 8px 8px 0; }
+/* keep the buttons above the browser toolbar */
+#hero { padding-bottom: calc(32px + 100lvh - 100svh + env(safe-area-inset-bottom, 0px)); }
 #book { scroll-margin-top: 80px; }
