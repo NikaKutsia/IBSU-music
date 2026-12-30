@@ -787,8 +787,8 @@ const isConfigured = true;
         function nextArrow(go) {
             const arrow = document.createElement('button');
             arrow.className = 'go-next';
-            arrow.textContent = 'Open day →';
-            arrow.setAttribute('aria-label', 'Open day: go to the nearest free day');
+            arrow.textContent = 'Next →';
+            arrow.setAttribute('aria-label', 'Next: go to the nearest free day');
             arrow.onclick = go;
             return arrow;
         }
