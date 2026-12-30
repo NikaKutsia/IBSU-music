@@ -356,7 +356,8 @@ const isConfigured = true;
                         btn.innerHTML = `<span>Open</span>`;
                         btn.onclick = () => openBookingModal(dateKey, h);
                     } else if (booking.status === 'blocked') {
-                        blockedSlot(btn, `<span class="text-center">${esc(booking.name)}</span>`, booking);
+                        blockedSlot(btn, `<span class="why">${esc(booking.name)}</span>`, booking);
+                        if (blockLength(dateKey, h) >= HOURS.filter(x => !hasStarted(dateKey, x)).length) btn.className += ' blocked-day';
                     } else if (booking.status === 'pending') {
                         btn.className += personClass(booking);
                         btn.innerHTML = `<span class="truncate max-w-full">${esc(booking.name)}</span><span class="text-[9px] opacity-80">Pending Approval</span>`;
@@ -371,6 +372,14 @@ const isConfigured = true;
 
 
                     td.appendChild(btn);
+                    if (btn.classList.contains('blocked-day')) {
+                        td.style.position = 'relative';
+                        td.appendChild(nextArrow(() => {
+                            const target = nearestOpen([...tbody.children], tr);
+                            const box = tbody.closest('table').parentElement;
+                            if (target) box.scrollTo({ top: box.scrollTop + target.getBoundingClientRect().top - box.getBoundingClientRect().top - box.querySelector('thead').offsetHeight, behavior: 'smooth' });
+                        }));
+                    }
                     tr.appendChild(td);
                 });
 
@@ -384,6 +393,10 @@ const isConfigured = true;
         function setActiveDay(key) {
             const strip = document.getElementById('mobile-day-strip');
             selectedMobileDateKey = key;
+            // a blocked day is one square card, so the calendar shrinks to fit it
+            const list = document.getElementById('mobile-slots-container');
+            const shown = list.querySelector(`section[data-day="${key}"]`);
+            list.style.height = shown?.offsetHeight && shown.querySelector('.blocked-day') ? `${shown.offsetHeight + 15}px` : '';
             strip.querySelectorAll('button').forEach((chip) => {
                 const on = chip.dataset.day === key;
                 chip.className = `shrink-0 w-24 py-2 rounded-xl border text-center cursor-pointer ${on ? 'bg-emerald-500 text-white border-emerald-400 font-bold' : 'bg-studio-900 text-zinc-300 border-zinc-800'}`;
@@ -421,8 +434,6 @@ const isConfigured = true;
                 const chip = document.createElement('button');
                 chip.dataset.day = dateKey;
                 chip.innerHTML = `<div class="text-[10px] opacity-80">${date}</div><div class="text-sm font-bold">${day}</div>`;
-                const free = HOURS.filter(h => !hasStarted(dateKey, h) && !bookingsMap[formatSlotKey(dateKey, h)]).length;
-                chip.insertAdjacentHTML('beforeend', `<div class="free">${free ? free + ' free' : 'Full'}</div>`);
                 if (newWeek && index) chip.style.marginLeft = '1.75rem';
                 chip.onclick = () => {
                     const target = list.querySelector(`section[data-day="${dateKey}"]`);
@@ -452,7 +463,8 @@ const isConfigured = true;
                         const n = blockLength(dateKey, h);
                         const whole = n === HOURS.filter(x => !hasStarted(dateKey, x) || bookingsMap[formatSlotKey(dateKey, x)]?.status === 'blocked').length;
                         const span = whole ? 'All day' : `${pad(h)}:00–${pad(h + n)}:00`;
-                        blockedSlot(btn, `<div class="font-semibold text-sm">${span}</div><span class="text-sm font-semibold">${esc(booking.name)}</span>`, booking);
+                        blockedSlot(btn, `<div class="font-semibold text-sm">${span}</div><span class="why text-sm font-semibold">${esc(booking.name)}</span>`, booking);
+                        if (whole) btn.className += ' blocked-day';
                     } else {
                         const pending = booking.status === 'pending';
                         btn.className += personClass(booking);
@@ -461,6 +473,10 @@ const isConfigured = true;
                         else { btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default'); }
                     }
                     section.appendChild(btn);
+                    if (btn.classList.contains('blocked-day')) section.appendChild(nextArrow(() => {
+                        const target = nearestOpen([...list.children], section);
+                        if (target) list.scrollTo({ left: dayLeft(list, target), behavior: 'smooth' });
+                    }));
                 });
                 if (!section.querySelector('button')) section.insertAdjacentHTML('beforeend', '<p class="text-sm text-zinc-400">No more times today.</p>');
                 list.appendChild(section);
@@ -759,8 +775,25 @@ const isConfigured = true;
         };
         const continuesBlock = (dateKey, h) => sameBlock(dateKey, h - 1, h) && !isGone(dateKey, h - 1);
         const blockLength = (dateKey, h) => { let n = 1; while (sameBlock(dateKey, h, h + n)) n++; return n; };
+        // ">" on a blocked day: go to the closest day that still has a free time (later day wins a tie)
+        function nearestOpen(items, from) {
+            const i = items.indexOf(from);
+            for (let step = 1; step < items.length; step++) {
+                const hit = [items[i + step], items[i - step]].find(x => x?.querySelector('.open-slot'));
+                if (hit) return hit;
+            }
+        }
+        function nextArrow(go) {
+            const arrow = document.createElement('button');
+            arrow.className = 'go-next';
+            arrow.textContent = '>';
+            arrow.setAttribute('aria-label', 'Go to the nearest free day');
+            arrow.onclick = go;
+            return arrow;
+        }
         function blockedSlot(btn, label, booking) {
             closeSlot(btn, label);
+            btn.className += ' blocked';
             if (!isAdminUnlocked) return;
             btn.disabled = false;
             btn.classList.replace('cursor-default', 'cursor-pointer');

@@ -19,8 +19,8 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" href="./ibsu-logo.png">
-    <link rel="icon" href="./logo-small.png">
+    <link rel="apple-touch-icon" href="./icon.png">
+    <link rel="icon" href="./icon.png">
     <!-- Tailwind CSS -->
     <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css?v=60">
     <link rel="stylesheet" href="./tw.css?v=34">
-    <link rel="stylesheet" href="./calendar.css?v=25">
+    <link rel="stylesheet" href="./calendar.css?v=28">
 <style>.is-offline .open-slot{filter:grayscale(1);opacity:.45;pointer-events:none}</style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap">
 </head>
@@ -255,7 +255,7 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=51"></script>
+    <script type="module" src="./script.js?v=54"></script>
     <script>
     // "Book the room": jump to the earliest day that still has a free time
     (() => {
@@ -293,7 +293,17 @@
     // real header height, so the banner fills the rest of the screen
     (() => {
         const head = document.querySelector('header');
-        new ResizeObserver(() => document.documentElement.style.setProperty('--head', head.offsetHeight + 'px')).observe(head);
+        new ResizeObserver(() => document.documentElement.style.setProperty('--head', head.offsetHeight + 'px')).observe(head, { box: 'border-box' });
+    })();
+    </script>
+    <script>
+    // swaps the header name for header-logo.png once that file exists; until then the text stays
+    (() => {
+        const img = new Image();
+        img.alt = '';
+        img.style.cssText = 'display:block;height:40px;width:auto;max-width:100%;object-fit:contain';
+        img.onload = () => document.querySelector('header h1').replaceChildren(img);
+        img.src = './header-logo.png';
     })();
     </script>
 </body>

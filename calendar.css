@@ -173,10 +173,6 @@ header > div > :last-child > a, header > div > :last-child > button { background
 #hero a { color: #000; }
 .toast { background: #111; }
 
-/* free count on phone day cards */
-#mobile-day-strip .free { font-size: 11px; font-weight: 700; color: #5b9fe6; margin-top: 2px; }
-#mobile-day-strip button.bg-emerald-500 .free { color: #fff; }
-
 /* two corner styles: cards 14px, buttons fully round */
 .rounded-2xl, .rounded-xl, .rounded-lg { border-radius: 14px; }
 button.rounded-xl, button.rounded-lg, header > div > :last-child > a, header > div > :last-child > button { border-radius: 99px; }
@@ -188,3 +184,22 @@ button.rounded-xl, button.rounded-lg, header > div > :last-child > a, header > d
 
 /* banner fades into the black page */
 #hero { background-image: linear-gradient(rgb(0 0 0 / .05) 40%, rgb(0 0 0 / .75) 75%, #000), url("./campus.jpg"); }
+
+/* banner sized to the screen with the browser bars showing, so the buttons are never cut off;
+   the black margin keeps the calendar hidden when the bars shrink */
+#hero { min-height: calc(100vh - var(--head, 78px)); min-height: calc(100svh - var(--head, 78px));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  margin-bottom: calc(100lvh - 100svh + 48px); }
+#hero h2, #hero h2 span { font-size: clamp(2.75rem, min(13vw, 10svh), 7rem); }
+
+/* blocked time is solid blue; a blocked day shows the reason in big letters */
+#grid-body button.closed-slot.blocked, #mobile-slots-container section button.closed-slot.blocked { background: #1456a6; color: #fff; border: 0; }
+#mobile-slots-container section button.blocked-day { aspect-ratio: 1; flex-direction: column; justify-content: center; gap: 12px; text-align: center; padding: 20px; }
+#mobile-slots-container section button.blocked-day .why { font-size: clamp(1.75rem, 9vw, 3rem); line-height: 1.15; font-weight: 800; overflow-wrap: anywhere; }
+#grid-body button.closed-slot.blocked-day { height: 120px; }
+#grid-body button.closed-slot.blocked-day .why { font-size: 2rem; font-weight: 800; }
+
+/* arrow from a blocked day to the nearest free one */
+#mobile-slots-container section button.go-next, #grid-body td button.go-next { width: 52px; height: 52px; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 99px; background: #fff; color: #000; font-size: 28px; font-weight: 700; line-height: 1; cursor: pointer; }
+#mobile-slots-container section button.go-next { justify-self: center; position: relative; z-index: 1; margin-top: -82px; margin-bottom: 20px; }
+#grid-body td button.go-next { position: absolute; right: 16px; top: calc(50% - 26px); }
