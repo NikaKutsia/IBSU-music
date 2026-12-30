@@ -416,11 +416,25 @@ const isConfigured = true;
         }, { passive: true });
 
         const dayLeft = (list, section) => section.offsetLeft - list.firstElementChild.offsetLeft;
-        document.getElementById('mobile-slots-container').addEventListener('scroll', (e) => {
-            const list = e.target;
-            const current = [...list.children].find(x => Math.abs(dayLeft(list, x) - list.scrollLeft) < list.clientWidth / 2);
-            if (current && current.dataset.day !== selectedMobileDateKey) setActiveDay(current.dataset.day);
+        const dayList = document.getElementById('mobile-slots-container');
+        const nearestDay = () => [...dayList.children].sort((a, b) => Math.abs(dayLeft(dayList, a) - dayList.scrollLeft) - Math.abs(dayLeft(dayList, b) - dayList.scrollLeft))[0];
+        let touching = false, settleTimer;
+        // once the swipe has stopped: finish on a whole day (some phones stop between two)
+        function settle() {
+            clearTimeout(settleTimer);
+            settleTimer = setTimeout(() => {
+                const day = !touching && dayList.clientWidth && nearestDay();
+                if (!day) return;
+                if (Math.abs(dayLeft(dayList, day) - dayList.scrollLeft) > 2) dayList.scrollTo({ left: dayLeft(dayList, day), behavior: 'smooth' });
+            }, 180);
+        }
+        dayList.addEventListener('scroll', () => {
+            const day = nearestDay();
+            if (day && day.dataset.day !== selectedMobileDateKey) setActiveDay(day.dataset.day);
+            settle();
         }, { passive: true });
+        dayList.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+        ['touchend', 'touchcancel'].forEach(type => dayList.addEventListener(type, (e) => { touching = e.touches.length > 0; settle(); }, { passive: true }));
 
         function renderMobileView(dates) {
             const strip = document.getElementById('mobile-day-strip');
