@@ -373,14 +373,6 @@ const isConfigured = true;
 
 
                     td.appendChild(btn);
-                    if (btn.classList.contains('blocked-day')) {
-                        td.style.position = 'relative';
-                        td.appendChild(nextArrow(() => {
-                            const target = nearestOpen([...tbody.children], tr);
-                            const box = tbody.closest('table').parentElement;
-                            if (target) box.scrollTo({ top: box.scrollTop + target.getBoundingClientRect().top - box.getBoundingClientRect().top - box.querySelector('thead').offsetHeight, behavior: 'smooth' });
-                        }));
-                    }
                     tr.appendChild(td);
                 });
 
@@ -474,10 +466,6 @@ const isConfigured = true;
                         else { btn.disabled = true; btn.classList.replace('cursor-pointer', 'cursor-default'); }
                     }
                     section.appendChild(btn);
-                    if (btn.classList.contains('blocked-day')) section.appendChild(nextArrow(() => {
-                        const target = nearestOpen([...list.children], section);
-                        if (target) list.scrollTo({ left: dayLeft(list, target), behavior: 'smooth' });
-                    }));
                 });
                 if (!section.querySelector('button')) section.insertAdjacentHTML('beforeend', '<p class="text-sm text-zinc-400">No more times today.</p>');
                 list.appendChild(section);
@@ -776,22 +764,6 @@ const isConfigured = true;
         };
         const continuesBlock = (dateKey, h) => sameBlock(dateKey, h - 1, h) && !isGone(dateKey, h - 1);
         const blockLength = (dateKey, h) => { let n = 1; while (sameBlock(dateKey, h, h + n)) n++; return n; };
-        // ">" on a blocked day: go to the closest day that still has a free time (later day wins a tie)
-        function nearestOpen(items, from) {
-            const i = items.indexOf(from);
-            for (let step = 1; step < items.length; step++) {
-                const hit = [items[i + step], items[i - step]].find(x => x?.querySelector('.open-slot'));
-                if (hit) return hit;
-            }
-        }
-        function nextArrow(go) {
-            const arrow = document.createElement('button');
-            arrow.className = 'go-next';
-            arrow.textContent = 'Next →';
-            arrow.setAttribute('aria-label', 'Next: go to the nearest free day');
-            arrow.onclick = go;
-            return arrow;
-        }
         function blockedSlot(btn, label, booking) {
             closeSlot(btn, label);
             btn.className += ' blocked';

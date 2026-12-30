@@ -28,7 +28,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css?v=61">
     <link rel="stylesheet" href="./tw.css?v=35">
-    <link rel="stylesheet" href="./calendar.css?v=30">
+    <link rel="stylesheet" href="./calendar.css?v=33">
 <style>.is-offline .open-slot{filter:grayscale(1);opacity:.45;pointer-events:none}</style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap">
 </head>
@@ -38,12 +38,10 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 w-full">
             <!-- Brand -->
             <div class="min-w-0 text-center">
-                <div class="truncate">
+                <div class="flex items-center justify-center gap-2">
                     <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-50 leading-tight truncate" aria-label="IBSU Music Club">IB<svg class="note-s" viewBox="0 0 16 22" aria-hidden="true"><ellipse cx="5.2" cy="17.8" rx="5" ry="3.7" transform="rotate(-20 5.2 17.8)"/><path d="M8 1h2.2v16.6H8z"/><path d="M9.5 1c.6 4.6 6.500 5.4 6.500 10.800 0 1.700-.6 3-1.400 3.900.8-4.600-1.900-7.200-5.100-7.700z"/></svg>U Music Club</h1>
-                    <p class="text-[11px] sm:text-xs text-zinc-400 flex items-center justify-center gap-1.5">
-                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
-                        <span id="sync-status">Connecting</span>
-                    </p>
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                    <span id="sync-status" class="hidden">Connecting</span>
                 </div>
             </div>
 
@@ -255,7 +253,7 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=58"></script>
+    <script type="module" src="./script.js?v=59"></script>
     <script>
     // "Book the room": jump to the earliest day that still has a free time
     (() => {

@@ -199,10 +199,6 @@ button.rounded-xl, button.rounded-lg, header > div > :last-child > a, header > d
 #grid-body button.closed-slot.blocked-day { height: 120px; }
 #grid-body button.closed-slot.blocked-day .why { font-size: 2rem; font-weight: 800; }
 
-/* arrow from a blocked day to the nearest free one */
-#mobile-slots-container section button.go-next, #grid-body td button.go-next { width: auto; height: 44px; min-height: 0; padding: 0 22px; margin: 0; border: 0; border-radius: 99px; background: #000; color: #fff; font-size: 14px; font-weight: 800; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
-#mobile-slots-container section button.go-next { justify-self: center; position: relative; z-index: 1; margin-top: -74px; margin-bottom: 20px; }
-#grid-body td button.go-next { position: absolute; right: 16px; top: calc(50% - 22px); }
 
 /* live now + equalizer: takes over the gap under the banner, so nothing gets taller */
 #hero { margin-bottom: 0; }
@@ -220,3 +216,12 @@ button.rounded-xl, button.rounded-lg, header > div > :last-child > a, header > d
 .eq:last-child { transform: scaleX(-1); }
 @keyframes eq { to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .eq i { animation: none; transform: scaleY(.6); } }
+
+/* bigger name, status shown by the dot alone */
+header div h1 { min-width: 0; }
+header h1[aria-label] { font-size: 1.75rem; line-height: 1.2; }
+@media (max-width: 479px) { header h1[aria-label] { font-size: clamp(.95rem, calc(8.6vw - 12px), 1.4rem); } }
+#sync-dot { flex-shrink: 0; width: 10px; height: 10px; }
+/* wider screens: the name itself sits dead centre, the dot hangs off its right */
+@media (min-width: 640px) { header h1 + #sync-dot { position: absolute; left: calc(100% + 10px); top: calc(50% - 5px); } header h1 { position: relative; } header div:has(> h1) { position: relative; } }
+@media (max-width: 639px) { header > div.flex { justify-content: flex-start; } }
