@@ -120,7 +120,8 @@ header { padding-top: env(safe-area-inset-top, 0px); }
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
     mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent); }
   #mobile-slots-container { padding: 0 12px 14px; border: 1px solid rgb(var(--z800)); border-top: 0; border-radius: 0 0 22px 22px;
-    margin-bottom: 50vh; /* room to scroll the last day up to the day bar */ }
+    margin-bottom: 0; }
+  #mobile-slots-container section h2 { margin-top: 26px; } /* week label sits below the day bar fade */
 
   /* admin panel: floating card, clear of the notch and home bar */
   #admin-overlay { justify-content: center;

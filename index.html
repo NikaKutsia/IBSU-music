@@ -29,7 +29,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css?v=26">
     <link rel="stylesheet" href="./tw.css?v=34">
-    <link rel="stylesheet" href="./calendar.css?v=17">
+    <link rel="stylesheet" href="./calendar.css?v=18">
 <style>.is-offline .open-slot{filter:grayscale(1);opacity:.45;pointer-events:none}</style>
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -285,6 +285,39 @@
             if (e.target.closest('#menu-btn')) menu.classList.toggle('hidden');
             else if (!e.target.closest('#theme-icon, [onclick="toggleTheme()"]')) menu.classList.add('hidden');
         });
+    </script>
+    <script>
+    // "Book the room": jump to the earliest day that still has a free time
+    (() => {
+        const link = document.querySelector('#hero a[href="#book"]');
+        const book = document.getElementById('book');
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            history.replaceState(null, '', '#book');
+
+            // phone: swipe the list to that day
+            const list = document.getElementById('mobile-slots-container');
+            const day = list.querySelector('.open-slot')?.closest('section');
+            if (day) list.scrollTo({ left: day.offsetLeft - list.firstElementChild.offsetLeft, behavior: 'smooth' });
+
+            // desktop: scroll the table to that row
+            const row = document.querySelector('#grid-body .open-slot')?.closest('tr');
+            const box = row?.closest('table').parentElement;
+            if (box && box.clientHeight) {
+                const head = box.querySelector('thead').offsetHeight;
+                box.scrollTo({ top: box.scrollTop + row.getBoundingClientRect().top - box.getBoundingClientRect().top - head, behavior: 'smooth' });
+            }
+
+            book.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // plain address at the top section, #book in the calendar section
+        window.addEventListener('scroll', () => {
+            const inBook = book.getBoundingClientRect().top < window.innerHeight / 2;
+            if (inBook !== (location.hash === '#book'))
+                history.replaceState(null, '', inBook ? '#book' : location.pathname + location.search);
+        }, { passive: true });
+    })();
     </script>
 </body>
 </html>
