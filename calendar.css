@@ -164,3 +164,11 @@ body::before { display: none !important; }
 
 /* footer: plain underlined text */
 #foot a, #foot button { text-decoration: underline; text-underline-offset: 4px; }
+
+/* black and blue: black surfaces, blue highlights, white header buttons */
+header { background: #000 !important; }
+header p, header p span#sync-status { color: #fff !important; }
+header > div > :last-child > a, header > div > :last-child > button { background: #fff !important; border-color: #fff !important; color: #000 !important; }
+#hero { background-image: linear-gradient(rgb(0 0 0 / .1), rgb(0 0 0 / .85)), url("./campus.jpg"); }
+#hero a { color: #000; }
+.toast { background: #111; }
