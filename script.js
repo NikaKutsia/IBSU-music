@@ -79,7 +79,7 @@ const isConfigured = true;
             const open = HOURS.includes(hour);
             document.getElementById('live').classList.toggle('playing', !!b && open);
             document.getElementById('live-text').textContent = !open ? `Room hours: ${HOURS[0]}:00–${HOURS[HOURS.length - 1] + 1}:00`
-                : b ? `Live now: ${b.name} · until ${end}:00` : 'The room is free now';
+                : b ? `${b.name} · until ${end}:00` : 'The room is free now';
         }
         function personClass(b) {
             const key = String(b.contact || '').replace(/\D/g, '').slice(-9) || String(b.name || '').toLowerCase();
@@ -296,6 +296,7 @@ const isConfigured = true;
             if (!wideScreen.matches) renderMobileView(dates);
             updatePendingBadges();
             if (isAdminUnlocked) renderAdminList();
+            updateLive();
         }
 
         // Desktop Rolling 30-Day Grid

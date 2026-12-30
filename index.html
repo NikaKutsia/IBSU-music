@@ -28,7 +28,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css?v=60">
     <link rel="stylesheet" href="./tw.css?v=34">
-    <link rel="stylesheet" href="./calendar.css?v=28">
+    <link rel="stylesheet" href="./calendar.css?v=29">
 <style>.is-offline .open-slot{filter:grayscale(1);opacity:.45;pointer-events:none}</style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap">
 </head>
@@ -71,12 +71,12 @@
         </div>
     </section>
 
-    <main id="book" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <!-- Live now: sits in the fade space between the banner and the calendar -->
+    <div id="live">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="live-text"></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
 
-        <div id="live" class="flex items-center justify-center gap-3 text-sm font-bold text-zinc-50">
-            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="live-text"></span>
-        </div>
-        <style>.eq{display:none}.playing .eq{display:flex;align-items:flex-end;gap:3px;height:18px}.eq i{width:4px;height:4px;background:#74a9e8;border-radius:2px}.playing .eq i{animation:eq .9s ease-in-out infinite alternate}.playing .eq i:nth-child(2){animation-delay:.3s}.playing .eq i:nth-child(3){animation-delay:.6s}.playing .eq i:nth-child(4){animation-delay:.15s}@keyframes eq{to{height:18px}}</style>
+    <main id="book" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
         <!-- Mobile Day Picker (Visible on < md screens) -->
         <div class="md:hidden">
@@ -255,7 +255,7 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <!-- Firebase SDK (Module) -->
-    <script type="module" src="./script.js?v=54"></script>
+    <script type="module" src="./script.js?v=55"></script>
     <script>
     // "Book the room": jump to the earliest day that still has a free time
     (() => {

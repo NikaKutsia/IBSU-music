@@ -203,3 +203,20 @@ button.rounded-xl, button.rounded-lg, header > div > :last-child > a, header > d
 #mobile-slots-container section button.go-next, #grid-body td button.go-next { width: 52px; height: 52px; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 99px; background: #fff; color: #000; font-size: 28px; font-weight: 700; line-height: 1; cursor: pointer; }
 #mobile-slots-container section button.go-next { justify-self: center; position: relative; z-index: 1; margin-top: -82px; margin-bottom: 20px; }
 #grid-body td button.go-next { position: absolute; right: 16px; top: calc(50% - 26px); }
+
+/* live now + equalizer: takes over the gap under the banner, so nothing gets taller */
+#hero { margin-bottom: 0; }
+#live { display: flex; align-items: center; justify-content: center; gap: 14px; height: calc(100lvh - 100svh + 72px); padding: 0 16px; font-size: 15px; font-weight: 700; color: rgb(var(--z50)); }
+#book { padding-top: 0; scroll-margin-top: calc(var(--head, 78px) + 56px); }
+#live-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eq { display: none; }
+#live.playing .eq { display: flex; flex-shrink: 0; align-items: center; gap: 3px; height: 24px; }
+.eq i { width: 3px; height: 100%; border-radius: 99px; background: linear-gradient(#bcd9ff, #3d8ae0, #bcd9ff); box-shadow: 0 0 8px rgb(61 138 224 / .7); transform: scaleY(.2); animation: eq .55s ease-in-out infinite alternate; }
+.eq i:nth-child(1) { animation-duration: .7s; }
+.eq i:nth-child(2) { animation-duration: .45s; animation-delay: -.3s; }
+.eq i:nth-child(3) { animation-duration: .6s; animation-delay: -.5s; }
+.eq i:nth-child(4) { animation-duration: .4s; animation-delay: -.15s; }
+.eq i:nth-child(5) { animation-duration: .65s; animation-delay: -.4s; }
+.eq:last-child { transform: scaleX(-1); }
+@keyframes eq { to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .eq i { animation: none; transform: scaleY(.6); } }
