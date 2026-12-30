@@ -77,9 +77,22 @@ const isConfigured = true;
             let end = hour + 1;
             while (b && bookingsMap[formatSlotKey(date, end)]?.createdAt === b.createdAt) end++;
             const open = HOURS.includes(hour);
+            let until = `${end}:00`;
+            // a block that fills the rest of today can carry on over the following days
+            const blocked = (day, h) => bookingsMap[formatSlotKey(day, h)]?.status === 'blocked';
+            if (open && blocked(date, hour) && HOURS.every(h => h < hour || blocked(date, h))) {
+                const day = new Date(`${date}T00:00:00Z`);
+                let last = null;
+                for (;;) {
+                    day.setUTCDate(day.getUTCDate() + 1);
+                    if (!HOURS.every(h => blocked(day.toISOString().slice(0, 10), h))) break;
+                    last = new Date(day);
+                }
+                if (last) until = `${MONTH_SHORT[last.getUTCMonth()]} ${last.getUTCDate()}`;
+            }
             document.getElementById('live').classList.toggle('playing', !!b && open);
             document.getElementById('live-text').textContent = !open ? `Room hours: ${HOURS[0]}:00–${HOURS[HOURS.length - 1] + 1}:00`
-                : b ? `${b.name} · until ${end}:00` : 'The room is free now';
+                : b ? `${b.name} · until ${until}` : 'The room is free now';
         }
         function personClass(b) {
             const key = String(b.contact || '').replace(/\D/g, '').slice(-9) || String(b.name || '').toLowerCase();
