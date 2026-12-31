@@ -294,18 +294,14 @@ body #hero .wordmark small { font-size: clamp(1.25rem, min(5vw, 5.75svh), 3.5rem
 /* ---- poster-style calendar, to match the title screen ---- */
 #grid-body td, #grid-body tr, main table, main table th, main > div > div, #mobile-slots-container, #mobile-day-bar { background: transparent !important; }
 main > div > div { border: 0 !important; border-radius: 0 !important; }
-#grid-header-row th { font-family: "Oswald", sans-serif !important; font-size: 15px; color: rgb(var(--z400)); border: 0 !important; border-bottom: 3px solid rgb(var(--z50)) !important; background: rgb(var(--s950)) !important; }
+#grid-header-row th { color: rgb(var(--z400)); border: 0 !important; border-bottom: 3px solid rgb(var(--z50)) !important; background: rgb(var(--s950)) !important; }
 #grid-body td:first-child { background: rgb(var(--s950)) !important; }
-#grid-body td:first-child span, #mobile-slots-container h3 { font-family: "Oswald", sans-serif !important; text-transform: uppercase; }
-#grid-body td:first-child span:last-child { font-size: 20px; }
 #grid-body td button { height: 58px !important; }
 #grid-body button.person { height: 52px !important; }
-#grid-body button.open-slot { font-family: "Oswald", sans-serif !important; font-size: 17px !important; text-transform: uppercase; letter-spacing: .08em; }
 #grid-body button.open-slot:hover { background: var(--blue) !important; color: #fff !important; }
-#grid-body button.person { border-radius: 4px !important; font-family: "Oswald", sans-serif !important; text-transform: uppercase; }
+#grid-body button.person { border-radius: 4px !important; }
 #grid-body tr td[colspan]:only-child { padding: 34px 0 8px !important; border-bottom: 1px solid rgb(var(--z700)) !important; }
-#mobile-slots-container h3 { font-size: 2rem !important; }
-#mobile-day-strip button { border-radius: 0 !important; background: transparent !important; border: 0 !important; border-bottom: 3px solid transparent !important; font-family: "Oswald", sans-serif !important; text-transform: uppercase; }
+#mobile-day-strip button { border-radius: 0 !important; background: transparent !important; border: 0 !important; border-bottom: 3px solid transparent !important; }
 #mobile-day-strip button.bg-emerald-500 { border-bottom-color: var(--blue) !important; color: rgb(var(--z50)) !important; }
 #mobile-day-bar { border: 0 !important; background: rgb(var(--s950)) !important; }
 #grid-body tr td[colspan]:only-child span { text-transform: none !important; }
@@ -314,3 +310,9 @@ main div:has(> table), main div:has(> div > table) { border: 0 !important; borde
 #mobile-day-bar::after { display: none !important; }
 /* still fades out, but dark enough behind the words that nothing shows through them */
 header.scrolled { background: linear-gradient(#000 40%, rgb(0 0 0 / .8) 70%, transparent) !important; }
+
+/* calm calendar: normal font, small quiet "Open", blue only on hover */
+#grid-header-row th { font-size: 12px; font-weight: 500; border-bottom-width: 1px !important; border-bottom-color: rgb(var(--z700)) !important; }
+#grid-body button.open-slot { font-size: 13px !important; font-weight: 400; }
+#grid-body button.open-slot:not(:hover):not(:focus-visible), #mobile-slots-container button.open-slot span { color: #7c8798 !important; }
+#grid-body button.open-slot:focus-visible { background: var(--blue) !important; color: #fff !important; }
