@@ -231,3 +231,91 @@ header h1[aria-label] { font-size: 1.75rem; line-height: 1.2; }
   #hero { min-height: calc(100vh - var(--head, 78px) - 64px); min-height: calc(100svh - var(--head, 78px) - 64px); }
   #live { box-sizing: border-box; height: calc(100lvh - 100svh + 104px); align-items: flex-start; padding-top: 18px; }
 }
+
+/* ---- front page: no header bar, menu floats on a black-and-white photo ---- */
+:root { --head: 0px; }
+header { position: absolute !important; top: 0; left: 0; right: 0; background: transparent !important; border: 0; backdrop-filter: none; }
+header::after { display: none; }
+header > div > :first-child { display: none; }
+header > div.flex { justify-content: flex-end !important; max-width: none; height: auto; padding-top: 24px; padding-bottom: 8px; }
+header > div > :last-child { position: static !important; transform: none !important; flex-wrap: wrap; justify-content: flex-end; gap: 6px clamp(16px, 4vw, 56px) !important; }
+header > div > :last-child > a, header > div > :last-child > button { all: unset; cursor: pointer; }
+header > div > :last-child svg { display: none; }
+header > div > :last-child > :focus-visible { outline: 2px solid #fff; }
+body header .nl { font-family: "Space Mono", monospace !important; font-weight: 700; font-size: 15px; color: #e4e4e4; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
+#hero { position: relative; isolation: isolate; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 24px; background: #000 !important; min-height: 100svh !important; padding-top: 76px; }
+#hero::before { content: ""; position: absolute; inset: 0; z-index: -1; 
+  background: linear-gradient(rgb(0 0 0 / .35), rgb(0 0 0 / .45) 60%, #000), url("./campus.jpg") center / cover; }
+#hero .wordmark { margin: 0; color: #d6d6d6; line-height: .82; transform: rotate(-6deg); }
+body #hero .wordmark small { display: block; font-family: "Oswald", sans-serif !important; font-size: clamp(1rem, 2.5vw, 1.75rem); letter-spacing: .5em; margin-bottom: 12px; }
+body #hero .wordmark span { display: block; font-family: "Yellowtail", cursive !important; font-size: clamp(5.5rem, min(19vw, 27svh), 17rem); }
+#hero .wordmark span + span { margin-left: .5em; }
+#hero h2, #hero h2 span { font-size: clamp(1.75rem, 3.2vw, 2.75rem) !important; line-height: 1.2; }
+@media (max-width: 639px) { header > div.flex { padding-top: 14px; } header > div > :last-child { justify-content: center; width: 100%; } body header .nl { font-size: 12px; } #hero { padding-top: 92px; } }
+#mobile-day-bar { top: env(safe-area-inset-top, 0px) !important; }
+
+/* ---- transparent bar over the photo, script club name ---- */
+header { position: fixed !important; inset: 0 0 auto 0; background: transparent !important; border: 0 !important; backdrop-filter: none !important; transition: background .25s; }
+header.scrolled { background: #000 !important; }
+header::after { display: none !important; }
+header > div > :first-child { display: none; }
+header > div.flex { justify-content: flex-end !important; }
+header > div.flex > :last-child { position: static !important; transform: none !important; gap: 4px; }
+header > div > :last-child > a, header > div > :last-child > button { width: auto !important; background: transparent !important; border: 0 !important; color: #fff !important; padding: 0 10px; }
+header > div > :last-child svg { display: none; }
+.nav-text { font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 5px; text-shadow: 0 1px 6px rgb(0 0 0 / .6); }
+#hero { min-height: 100vh !important; min-height: 100svh !important; margin-top: 0; flex-direction: column; justify-content: flex-end; align-items: stretch !important; padding-top: 72px !important; padding-bottom: 32px !important; }
+#hero .wordmark { position: static; text-transform: none; font-size: inherit; color: #eee; line-height: 1; margin: 0 0 28px; transform: rotate(-6deg); transform-origin: left bottom; width: max-content; max-width: 100%; }
+#hero .wordmark span { display: block; font-family: "Yellowtail", cursive !important; font-weight: 400; text-transform: none; letter-spacing: 0; line-height: 1; font-size: clamp(3.5rem, min(13vw, 18svh), 10rem) !important; text-shadow: 0 4px 24px rgb(0 0 0 / .45); }
+#hero h2, #hero h2 span { font-size: clamp(1.5rem, 3vw, 2.4rem) !important; line-height: 1.25 !important; }
+#mobile-day-bar { top: calc(64px + env(safe-area-inset-top, 0px)) !important; }
+#book { scroll-margin-top: 64px; }
+header .nl { font-size: 14px !important; text-shadow: 0 1px 6px rgb(0 0 0 / .7); }
+#hero .wordmark { margin-left: 10px; }
+/* tighter name-to-headline gap on desktop; soft fade behind the bar when scrolled */
+@media (min-width: 768px) { #hero .wordmark { margin-bottom: -20px !important; } }
+header { transition: none; }
+header.scrolled { background: linear-gradient(rgb(0 0 0 / .7), rgb(0 0 0 / .35) 60%, transparent) !important; }
+#hero .wordmark { margin-left: 26px !important; }
+/* bigger club name; IBSU scales with it */
+body #hero .wordmark span { font-size: clamp(4.5rem, min(20vw, 23svh), 14rem) !important; }
+body #hero .wordmark small { font-size: clamp(1.25rem, min(5vw, 5.75svh), 3.5rem) !important; letter-spacing: .5em; margin-bottom: .5em; }
+
+/* ---- one look: black and white, blue only as the accent ---- */
+:root:not(.light) { --s950: 0 0 0; --s900: 10 10 10; --s850: 17 17 17; --s800: 26 26 26; --s700: 42 42 42; --z700: 58 58 58; --z800: 38 38 38; }
+:root:not(.light) body, :root:not(.light) main { background-color: #000; }
+.script-title { margin: 0; text-align: center; line-height: 1.2; font-family: "Yellowtail", cursive !important; font-weight: 400; font-size: clamp(2.5rem, 7vw, 4rem); color: rgb(var(--z50)); }
+:root:not(.light) #grid-body tr td[colspan]:only-child span, :root:not(.light) #mobile-slots-container h2 { background: transparent; color: #fff; border: 1px solid #444; }
+/* solid = main action, outline = secondary */
+#hero a { background: #fff; color: #000 !important; border: 2px solid #fff; }
+#hero a + a { background: transparent; color: #fff !important; }
+/* one slightly deeper blue everywhere */
+:root, html:root, html.light { --blue: #2167b8 !important; }
+#hero h2 span, #grid-body button.open-slot:not(:hover), #mobile-slots-container button.open-slot span { color: #2167b8 !important; }
+/* ---- poster-style calendar, to match the title screen ---- */
+#grid-body td, #grid-body tr, main table, main table th, main > div > div, #mobile-slots-container, #mobile-day-bar { background: transparent !important; }
+main > div > div { border: 0 !important; border-radius: 0 !important; }
+#grid-header-row th { font-family: "Oswald", sans-serif !important; font-size: 15px; color: rgb(var(--z400)); border: 0 !important; border-bottom: 3px solid rgb(var(--z50)) !important; background: rgb(var(--s950)) !important; }
+#grid-body td:first-child { background: rgb(var(--s950)) !important; }
+#grid-body td:first-child span, #mobile-slots-container h3 { font-family: "Oswald", sans-serif !important; text-transform: uppercase; }
+#grid-body td:first-child span:last-child { font-size: 20px; }
+#grid-body td button { height: 58px !important; }
+#grid-body button.person { height: 52px !important; }
+#grid-body button.open-slot, #mobile-slots-container button.open-slot span { font-family: "Oswald", sans-serif !important; font-size: 17px !important; text-transform: uppercase; letter-spacing: .08em; }
+#grid-body button.open-slot:hover { background: var(--blue) !important; color: #fff !important; }
+#grid-body button.person, #mobile-slots-container button.person { border-radius: 4px !important; font-family: "Oswald", sans-serif !important; text-transform: uppercase; }
+#grid-body tr td[colspan]:only-child { padding: 34px 0 8px !important; border-bottom: 1px solid rgb(var(--z700)) !important; }
+#grid-body tr td[colspan]:only-child span, #mobile-slots-container h2 { background: transparent !important; border: 0 !important; padding: 0 6px; color: rgb(var(--z50)) !important; font-family: "Yellowtail", cursive !important; font-weight: 400; font-size: 30px !important; }
+#mobile-slots-container h3 { font-size: 2rem !important; }
+#mobile-slots-container section button { border-radius: 0 !important; min-height: 62px; background: transparent; }
+#mobile-slots-container section button.person { border-radius: 4px !important; }
+#mobile-slots-container button > div:first-child, #mobile-slots-container button > div div:first-child { font-family: "Oswald", sans-serif !important; font-size: 19px; }
+#mobile-day-strip button { border-radius: 0 !important; background: transparent !important; border: 0 !important; border-bottom: 3px solid transparent !important; font-family: "Oswald", sans-serif !important; text-transform: uppercase; }
+#mobile-day-strip button.bg-emerald-500 { border-bottom-color: var(--blue) !important; color: rgb(var(--z50)) !important; }
+#mobile-day-bar { border: 0 !important; background: rgb(var(--s950)) !important; }
+#grid-body tr td[colspan]:only-child span { text-transform: none !important; }
+#grid-header-row th { white-space: nowrap; font-size: 13px; }
+main div:has(> table), main div:has(> div > table) { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+#mobile-day-bar::after { display: none !important; }
+/* still fades out, but dark enough behind the words that nothing shows through them */
+header.scrolled { background: linear-gradient(#000 40%, rgb(0 0 0 / .8) 70%, transparent) !important; }
