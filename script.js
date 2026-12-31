@@ -637,7 +637,7 @@ const isConfigured = true;
             if (!res || !res.ok) throw new Error('Could not load the room rules. Please try again.');
             const page = new DOMParser().parseFromString(await res.text(), 'text/html');
             const lists = [...page.querySelectorAll('main ol')];
-            const rules = lists.map((ol) => `<h3 class="font-bold text-zinc-50">${ol.closest('section').previousElementSibling.textContent}</h3><ol class="list-decimal pl-5 space-y-2">${ol.innerHTML}</ol>`).join('');
+            const rules = lists.map((ol) => `<ol class="list-decimal pl-5 space-y-2">${ol.innerHTML}</ol>`).join('');
 
             return new Promise((resolve) => {
                 const box = document.createElement('div');
