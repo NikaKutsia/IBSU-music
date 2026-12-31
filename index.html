@@ -29,7 +29,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yellowtail&display=swap">
     <link rel="stylesheet" href="./styles.css?v=61">
     <link rel="stylesheet" href="./tw.css?v=35">
-    <link rel="stylesheet" href="./calendar.css?v=50">
+    <link rel="stylesheet" href="./calendar.css?v=51">
 
 <style>.is-offline .open-slot{filter:grayscale(1);opacity:.45;pointer-events:none}</style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap">
@@ -311,6 +311,23 @@
 <script>
         const bar = () => document.querySelector('header').classList.toggle('scrolled', scrollY > 40);
         addEventListener('scroll', bar, { passive: true }); bar();
+    </script>
+    <script>
+    // first visit on a phone: nudge the days sideways once, to show they can be swiped
+    (() => {
+        const list = document.getElementById('mobile-slots-container');
+        try { if (localStorage.getItem('ibsu_swipe_hint')) return; } catch (e) { return; }
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const watch = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting || list.children.length < 2) return;
+            watch.disconnect();
+            try { localStorage.setItem('ibsu_swipe_hint', '1'); } catch (e) {}
+            [...list.children].forEach((day) => day.animate(
+                [{ transform: 'none' }, { transform: 'translateX(-72px)', offset: .4 }, { transform: 'translateX(-72px)', offset: .6 }, { transform: 'none' }],
+                { duration: 1300, delay: 500, easing: 'ease-in-out' }));
+        }, { rootMargin: '0px 0px -40% 0px' });
+        watch.observe(list);
+    })();
     </script>
 </body>
 </html>

@@ -330,3 +330,19 @@ header, header.scrolled { background: linear-gradient(#000 30%, rgb(0 0 0 / .75)
   body #hero .wordmark small { font-size: min(8vw, 4.5svh) !important; }
   #hero h2, #hero h2 span { font-size: min(8.4vw, 4.6svh) !important; }
 }
+
+/* phones get a smaller, pre-cropped banner photo */
+@media (max-width: 767px) and (orientation: portrait) {
+  #hero::before { background-image: linear-gradient(rgb(0 0 0 / .35), rgb(0 0 0 / .45) 60%, #000), url("./campus-phone.jpg") !important; }
+}
+
+/* pop-ups match the front page: black, soft corners, pill buttons, underlined text links */
+.fixed.inset-0 { background-color: rgb(0 0 0 / .85) !important; }
+.fixed.inset-0 > div { background: #000 !important; border-color: #333 !important; border-radius: 14px; }
+.fixed.inset-0 > div div[class*="bg-studio"] { background: #000 !important; border-color: #262626 !important; }
+.fixed.inset-0 :is(input:not([type="checkbox"]), select) { background: #000 !important; border-color: #3a3a3a !important; border-radius: 14px; }
+.fixed.inset-0 button:is([class~="bg-emerald-500"], [class~="bg-studio-800"], [class~="bg-rose-600"]) { border-radius: 99px !important; border: 2px solid #fff !important; text-transform: uppercase; font-weight: 800; }
+.fixed.inset-0 button[class~="bg-emerald-500"] { background: #fff !important; color: #000 !important; }
+.fixed.inset-0 button[class~="bg-studio-800"] { background: transparent !important; color: #fff !important; }
+.fixed.inset-0 button[class~="bg-rose-600"] { background: transparent !important; color: #fb7185 !important; border-color: #fb7185 !important; }
+#booking-as button, .fixed.inset-0 a { text-decoration: underline; text-underline-offset: 4px; }
