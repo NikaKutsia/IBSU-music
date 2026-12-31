@@ -316,3 +316,14 @@ header.scrolled { background: linear-gradient(#000 40%, rgb(0 0 0 / .8) 70%, tra
 #grid-body button.open-slot { font-size: 13px !important; font-weight: 400; }
 #grid-body button.open-slot:not(:hover):not(:focus-visible), #mobile-slots-container button.open-slot span { color: #7c8798 !important; }
 #grid-body button.open-slot:focus-visible { background: var(--blue) !important; color: #fff !important; }
+
+@media (max-width: 767px) {
+  /* links and days are one black block that fades out underneath */
+  body:has(#mobile-day-bar.stuck) header.scrolled { background: #000 !important; }
+  #mobile-day-bar::after { display: block !important; height: 36px; background: linear-gradient(#000, rgb(0 0 0 / .7) 40%, transparent) !important; }
+  #mobile-day-bar { top: var(--head, 64px) !important; }
+  /* bigger club name and slogan */
+  body #hero .wordmark span { font-size: min(28vw, 16svh) !important; }
+  body #hero .wordmark small { font-size: min(8vw, 4.5svh) !important; }
+  #hero h2, #hero h2 span { font-size: min(8.4vw, 4.6svh) !important; }
+}
