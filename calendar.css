@@ -285,7 +285,6 @@ body #hero .wordmark small { font-size: clamp(1.25rem, min(5vw, 5.75svh), 3.5rem
 :root:not(.light) { --s950: 0 0 0; --s900: 10 10 10; --s850: 17 17 17; --s800: 26 26 26; --s700: 42 42 42; --z700: 58 58 58; --z800: 38 38 38; }
 :root:not(.light) body, :root:not(.light) main { background-color: #000; }
 .script-title { margin: 0; text-align: center; line-height: 1.2; font-family: "Yellowtail", cursive !important; font-weight: 400; font-size: clamp(2.5rem, 7vw, 4rem); color: rgb(var(--z50)); }
-:root:not(.light) #grid-body tr td[colspan]:only-child span, :root:not(.light) #mobile-slots-container h2 { background: transparent; color: #fff; border: 1px solid #444; }
 /* solid = main action, outline = secondary */
 #hero a { background: #fff; color: #000 !important; border: 2px solid #fff; }
 #hero a + a { background: transparent; color: #fff !important; }
@@ -301,15 +300,11 @@ main > div > div { border: 0 !important; border-radius: 0 !important; }
 #grid-body td:first-child span:last-child { font-size: 20px; }
 #grid-body td button { height: 58px !important; }
 #grid-body button.person { height: 52px !important; }
-#grid-body button.open-slot, #mobile-slots-container button.open-slot span { font-family: "Oswald", sans-serif !important; font-size: 17px !important; text-transform: uppercase; letter-spacing: .08em; }
+#grid-body button.open-slot { font-family: "Oswald", sans-serif !important; font-size: 17px !important; text-transform: uppercase; letter-spacing: .08em; }
 #grid-body button.open-slot:hover { background: var(--blue) !important; color: #fff !important; }
-#grid-body button.person, #mobile-slots-container button.person { border-radius: 4px !important; font-family: "Oswald", sans-serif !important; text-transform: uppercase; }
+#grid-body button.person { border-radius: 4px !important; font-family: "Oswald", sans-serif !important; text-transform: uppercase; }
 #grid-body tr td[colspan]:only-child { padding: 34px 0 8px !important; border-bottom: 1px solid rgb(var(--z700)) !important; }
-#grid-body tr td[colspan]:only-child span, #mobile-slots-container h2 { background: transparent !important; border: 0 !important; padding: 0 6px; color: rgb(var(--z50)) !important; font-family: "Yellowtail", cursive !important; font-weight: 400; font-size: 30px !important; }
 #mobile-slots-container h3 { font-size: 2rem !important; }
-#mobile-slots-container section button { border-radius: 0 !important; min-height: 62px; background: transparent; }
-#mobile-slots-container section button.person { border-radius: 4px !important; }
-#mobile-slots-container button > div:first-child, #mobile-slots-container button > div div:first-child { font-family: "Oswald", sans-serif !important; font-size: 19px; }
 #mobile-day-strip button { border-radius: 0 !important; background: transparent !important; border: 0 !important; border-bottom: 3px solid transparent !important; font-family: "Oswald", sans-serif !important; text-transform: uppercase; }
 #mobile-day-strip button.bg-emerald-500 { border-bottom-color: var(--blue) !important; color: rgb(var(--z50)) !important; }
 #mobile-day-bar { border: 0 !important; background: rgb(var(--s950)) !important; }
